@@ -1,0 +1,17 @@
+{
+  "id": "split-chime", "title": "回流链路争议",
+  "facts": {
+    "clocks": [{"id":"near","label":"探测侧采集器"},{"id":"far","label":"汇集侧采集器"}],
+    "events": [
+      {"id":"send","clock":"near","label":"探测侧发送","local":140,"error":0,"source":"探测日志 / seq 4"},
+      {"id":"receive","clock":"far","label":"汇集侧接收","local":131,"error":0,"source":"汇集记录 / seq 60"}
+    ],
+    "calibrations": [
+      {"id":"near-anchor","left":"ref","right":"near","low":0,"high":0,"source":"探测侧参考时钟比对"},
+      {"id":"far-anchor","left":"near","right":"far","low":11,"high":15,"source":"短周期校准回执"}
+    ],
+    "links": [
+      {"id":"relay-claim","left":"send","right":"receive","low":12,"high":15,"source":"回流估计，待复核"}
+    ]
+  }
+}

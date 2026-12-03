@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "name": "时岔 Relayrift",
+  "description": "供 SRE 值班复核跨主机事故的本地浏览器工作台",
+  "project_shape": "fullstack",
+  "modules": [
+    {
+      "id": "interface",
+      "name": "HTTP 操作入口",
+      "path": "relayrift/web",
+      "responsibilities": [
+        "同源读写请求与 JSON 结果",
+        "网页资源"
+      ]
+    },
+    {
+      "id": "catalog",
+      "name": "演习样本",
+      "path": "relayrift/catalog.py",
+      "responsibilities": [
+        "样本身份与材料定位"
+      ]
+    },
+    {
+      "id": "intake",
+      "name": "事实登记",
+      "path": "relayrift/intake.py",
+      "responsibilities": [
+        "卷内实体身份、交叉引用及区间口径"
+      ]
+    },
+    {
+      "id": "records",
+      "name": "修订台账",
+      "path": "relayrift/records",
+      "responsibilities": [
+        "当前修订、历史快照、证据搁置"
+      ]
+    },
+    {
+      "id": "constraints",
+      "name": "时间约束编译",
+      "path": "relayrift/chronology/edges.py",
+      "responsibilities": [
+        "证据到两条带来源的差分边"
+      ]
+    },
+    {
+      "id": "closure",
+      "name": "相容与求界",
+      "path": "relayrift/chronology",
+      "responsibilities": [
+        "矛盾环、最紧时差、有界路径"
+      ]
+    },
+    {
+      "id": "review",
+      "name": "值守对照",
+      "path": "relayrift/review",
+      "responsibilities": [
+        "窗口关系、修订对照和交接结论"
+      ]
+    },
+    {
+      "id": "wire",
+      "name": "规范编码",
+      "path": "relayrift/encoding.py",
+      "responsibilities": [
+        "JSON 解析和固定摘要"
+      ]
+    },
+    {
+      "id": "console",
+      "name": "浏览器工作台",
+      "path": "site",
+      "responsibilities": [
+        "同一修订的证据与裁决、可见采集来源"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "sample",
+      "name": "载入演习",
+      "entry": "工作台载入样本 / POST /api/demos/{id}",
+      "steps": [
+        "目录定位合成采集卷",
+        "验证后登记，二次载入保留当前修订"
+      ],
+      "success": "同一样本重送仍只有一卷",
+      "failure": "未知演习标识或同号异内容被拒",
+      "module_ids": [
+        "interface",
+        "catalog",
+        "intake",
+        "records",
+        "console"
+      ],
+      "verification": "python3 -m relayrift.inspection sample"
+    },
+    {
+      "id": "intake",
+      "name": "登记复盘卷",
+      "entry": "POST /api/folios",
+      "steps": [
+        "解析类型和范围",
+        "核对证据端点",
+        "在锁内分配卷与首修订"
+      ],
+      "success": "合格材料可按卷、修订读取",
+      "failure": "端点缺失或已有同名卷时无部分写入",
+      "module_ids": [
+        "interface",
+        "wire",
+        "intake",
+        "records"
+      ],
+      "verification": "python3 -m relayrift.inspection intake"
+    },
+    {
+      "id": "append",
+      "name": "追加现场事实",
+      "entry": "POST /api/folios/{id}/append",
+      "steps": [
+        "锁定并比对当前修订",
+        "合成规范事实",
+        "保存新快照并推进当前修订"
+      ],
+      "success": "相同重送零推进，写竞争只产生一个新修订",
+      "failure": "新旧内容冲突或过期时拒绝并保留历史",
+      "module_ids": [
+        "interface",
+        "wire",
+        "intake",
+        "records"
+      ],
+      "verification": "python3 -m relayrift.inspection append"
+    },
+    {
+      "id": "switch",
+      "name": "搁置和恢复证据",
+      "entry": "POST /api/folios/{id}/hold",
+      "steps": [
+        "按证据种类与标识核验",
+        "保存新参与状态",
+        "在时间计算中过滤"
+      ],
+      "success": "当前裁决可改变，历史裁决原样可查",
+      "failure": "无法搁置原始目击事件或不存在的材料",
+      "module_ids": [
+        "interface",
+        "records",
+        "constraints",
+        "closure"
+      ],
+      "verification": "python3 -m relayrift.inspection switch"
+    },
+    {
+      "id": "timeline",
+      "name": "推导参考时间范围",
+      "entry": "GET /api/folios/{id}/timeline",
+      "steps": [
+        "装入固定修订",
+        "换算到带来源的约束边",
+        "计算相对零点的上下界"
+      ],
+      "success": "参考范围按本卷全部证据取紧界",
+      "failure": "断连范围保留为无界，矛盾时暂停裁决",
+      "module_ids": [
+        "interface",
+        "records",
+        "constraints",
+        "closure",
+        "console"
+      ],
+      "verification": "python3 -m relayrift.inspection timeline"
+    },
+    {
+      "id": "pair",
+      "name": "核对二事件时差",
+      "entry": "GET /api/folios/{id}/pair",
+      "steps": [
+        "加载两事件所在修订",
+        "计算紧时差",
+        "回查两条边界证据"
+      ],
+      "success": "双边时差、严格先后及可复核路径",
+      "failure": "不在同一修订的事件收到明确错误，断连顺序为未定",
+      "module_ids": [
+        "interface",
+        "records",
+        "constraints",
+        "closure",
+        "console"
+      ],
+      "verification": "python3 -m relayrift.inspection pair"
+    },
+    {
+      "id": "conflict",
+      "name": "查找互相矛盾的现场证据",
+      "entry": "GET /api/folios/{id}/timeline 的冲突响应",
+      "steps": [
+        "收集仍参与的差分边",
+        "遍历全图定位负环",
+        "按输入来源展示矛盾"
+      ],
+      "success": "返回包含原始证据的闭环和负和",
+      "failure": "单个矛盾分量使全卷停止出具顺序与交接",
+      "module_ids": [
+        "interface",
+        "records",
+        "constraints",
+        "closure",
+        "review"
+      ],
+      "verification": "python3 -m relayrift.inspection conflict"
+    },
+    {
+      "id": "window",
+      "name": "复核影响窗口",
+      "entry": "GET /api/folios/{id}/window",
+      "steps": [
+        "核对半开区间",
+        "求紧参考范围",
+        "计算三态归属"
+      ],
+      "success": "恰在终点归为外，未能证实保留未定",
+      "failure": "空窗口拒绝，冲突时窗口裁决暂停",
+      "module_ids": [
+        "interface",
+        "records",
+        "closure",
+        "review"
+      ],
+      "verification": "python3 -m relayrift.inspection window"
+    },
+    {
+      "id": "compare",
+      "name": "比较两次复核",
+      "entry": "GET /api/folios/{id}/compare",
+      "steps": [
+        "固定两个修订和一对事件",
+        "分别求界",
+        "列出登记证据差异"
+      ],
+      "success": "旧版冲突与新版顺序可以同屏复核",
+      "failure": "无法读取的修订为错误，未登记事件在该侧为缺失",
+      "module_ids": [
+        "interface",
+        "records",
+        "constraints",
+        "closure",
+        "review",
+        "console"
+      ],
+      "verification": "python3 -m relayrift.inspection compare"
+    },
+    {
+      "id": "seal",
+      "name": "封存交接依据",
+      "entry": "POST /api/folios/{id}/handoffs",
+      "steps": [
+        "按指定历史修订建报告",
+        "规范化选定结论",
+        "用确定摘要登记"
+      ],
+      "success": "相同快照与说明得到同一交接件",
+      "failure": "矛盾卷和空结论被拒",
+      "module_ids": [
+        "interface",
+        "records",
+        "closure",
+        "review",
+        "wire"
+      ],
+      "verification": "python3 -m relayrift.inspection seal"
+    },
+    {
+      "id": "download",
+      "name": "下载交接材料",
+      "entry": "GET /api/handoffs/{digest}",
+      "steps": [
+        "按已封存摘要提取材料",
+        "发回快照和结论",
+        "浏览器保存 JSON"
+      ],
+      "success": "下载内容与封存时一致",
+      "failure": "不存在的摘要返回 404",
+      "module_ids": [
+        "interface",
+        "records",
+        "wire",
+        "console"
+      ],
+      "verification": "python3 -m relayrift.inspection download"
+    },
+    {
+      "id": "replay",
+      "name": "在接班端复验",
+      "entry": "POST /api/verify",
+      "steps": [
+        "检查格式和摘要",
+        "校验规范化快照",
+        "重算报告及所选事件结论"
+      ],
+      "success": "空接收库能复算出同一身份",
+      "failure": "重算失败拒收且不写入接收库",
+      "module_ids": [
+        "interface",
+        "wire",
+        "intake",
+        "records",
+        "constraints",
+        "closure",
+        "review"
+      ],
+      "verification": "python3 -m relayrift.inspection replay"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "state_machine",
+      "error_propagation",
+      "concurrency",
+      "versioning_audit",
+      "recovery_rollback",
+      "batch_transaction",
+      "export_freeze",
+      "time_semantics",
+      "capacity",
+      "idempotency",
+      "policy_rules",
+      "lineage",
+      "snapshot_consistency"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "night-arc", "title": "北廊写入抖动",
+  "facts": {
+    "clocks": [{"id":"rim","label":"边缘采集器"},{"id":"commit","label":"写入节点"},{"id":"echo","label":"回执节点"},{"id":"watch","label":"隔离观测器"}],
+    "events": [
+      {"id":"admit","clock":"rim","label":"入口接纳写入","local":1000,"error":1,"source":"入口保留日志 / seq 71"},
+      {"id":"queue","clock":"commit","label":"写入缓冲排队","local":952,"error":2,"source":"写入记录 / seq 308"},
+      {"id":"degrade","clock":"commit","label":"写入策略降级","local":964,"error":1,"source":"降级日志 / seq 310"},
+      {"id":"reply","clock":"echo","label":"第一条慢回执","local":1030,"error":2,"source":"回执记录 / seq 76"},
+      {"id":"pulse","clock":"watch","label":"观测器探针发出","local":45,"error":0,"source":"离线观测记录 / seq 1"},
+      {"id":"pulse-end","clock":"watch","label":"观测器探针结束","local":54,"error":1,"source":"离线观测记录 / seq 2"}
+    ],
+    "calibrations": [
+      {"id":"rim-anchor","left":"ref","right":"rim","low":-4,"high":4,"source":"入口参考校准"},
+      {"id":"commit-delta","left":"rim","right":"commit","low":45,"high":60,"source":"写入端校时记录"},
+      {"id":"echo-anchor","left":"ref","right":"echo","low":-6,"high":6,"source":"回执参考校准"}
+    ],
+    "links": [
+      {"id":"enqueue-pair","left":"admit","right":"queue","low":0,"high":9,"source":"同一写入关联号的队列日志"},
+      {"id":"ack-span","left":"queue","right":"reply","low":8,"high":36,"source":"写入回执保留的持续时间"}
+    ]
+  }
+}

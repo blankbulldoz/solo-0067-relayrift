@@ -1,0 +1,54 @@
+:root{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#272337;background:#f0eee7;font-synthesis:none;color-scheme:light;--line:#d9d4ca;--ink:#272337;--muted:#625b6f;--purple:#433266;--paper:#fbfaf5;--orange:#895139}
+*{box-sizing:border-box}
+body{margin:0}
+.topline{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:18px;padding:12px max(24px,calc((100% - 1240px)/2));background:#272337;color:#f9f6ef;min-height:60px;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:750;letter-spacing:.12em}
+.mark{display:grid;place-items:center;width:29px;height:29px;border-radius:6px;background:#e4d7ff;color:#322546;font-size:19px;letter-spacing:0}
+.top-caption{color:#d9d1e0;border-left:1px solid #63586a;padding-left:18px;font-size:13px}
+.local{margin-left:auto;color:#e4d7ff;font-size:12px}
+main{width:min(1240px,calc(100% - 48px));margin:0 auto 48px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4.5vw,46px);letter-spacing:-.035em;line-height:1.2}
+h2{font-size:19px;line-height:1.35}
+.headline{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:34px 0 20px}
+.eyebrow{color:var(--purple);font-size:12px;font-weight:760;letter-spacing:.17em;margin:0 0 9px}
+.workbar{border-block:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:11px 0;margin-bottom:15px;flex-wrap:wrap}
+.workbar label{display:flex;align-items:center;gap:8px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.section-head{padding:17px 19px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.section-head p{margin-top:3px}
+.status{font-size:12px;font-weight:740;color:#305746;background:#e1ecde;border-radius:6px;padding:6px 9px;white-space:nowrap}
+.status[data-state=conflict]{background:#f5ddd2;color:#813d27}
+.status[data-state=idle]{background:#eeebe5;color:var(--muted)}
+.muted,label{font-size:13px;color:var(--muted)}
+label{font-weight:660;display:grid;gap:5px}
+button,select,input,textarea{font:inherit;border-radius:6px;min-height:35px}
+button{background:var(--purple);color:white;border:1px solid var(--purple);padding:7px 12px;font-size:13px;font-weight:720;cursor:pointer}
+button:hover{background:#564179}
+button:disabled{opacity:.5;cursor:default}
+.quiet{background:transparent;color:var(--purple);border-color:#bdb0cf}
+.quiet:hover{background:#eee7f7}
+select,input,textarea{color:var(--ink);border:1px solid #cfc8cb;background:#fffdf9;padding:6px 8px;min-width:0;width:100%}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #6c4c9d;outline-offset:3px}
+.review-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:14px}
+.inline,.editor{padding:14px 19px;display:flex;gap:9px;align-items:end;flex-wrap:wrap}
+.inline label{flex:1 1 90px}
+.editor label{flex:1 1 220px}
+.editor textarea{resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.notice{margin:0 0 12px;padding:8px 13px;border-left:3px solid #6b4f92;background:#ece5f4;font-size:14px}
+.notice[data-error=true]{border-color:#a45736;background:#f5ddd2}
+.result{font-size:13px;padding:0 19px 14px;overflow-wrap:anywhere}
+.result:empty{display:none}
+.result h3{font-size:14px;margin:8px 0}
+.result ol,.result ul{margin:7px 0;padding-left:22px}
+.drawer{margin-top:14px}
+summary{padding:13px 19px;font-weight:720;cursor:pointer}
+.drawer[open] summary{border-bottom:1px solid var(--line)}
+.empty{padding:22px 19px;color:var(--muted);font-size:14px}
+a{color:var(--purple)}
+dialog{width:min(440px,calc(100% - 40px));border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:0}
+dialog::backdrop{background:#27233770}
+.demo-dialog{display:grid;gap:14px;padding:20px}
+.demo-dialog #demo-items{display:flex;gap:9px;flex-wrap:wrap}
+@media(max-width:740px){main{width:calc(100% - 26px)}.topline{padding-inline:13px;gap:9px}.top-caption{padding-left:9px}.headline{margin-top:20px;align-items:center}.review-grid{grid-template-columns:1fr}.section-head,.inline,.editor{padding-inline:12px}}

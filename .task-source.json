@@ -1,0 +1,3170 @@
+{
+  "task_source_schema_version": 1,
+  "project": "solo-0067-relayrift",
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "基础设施",
+  "project_subdirection": "SRE & Ops",
+  "supported_task_types": [
+    "功能开发",
+    "代码重构",
+    "功能优化",
+    "质量保障",
+    "技术讨论",
+    "问题排查与诊断",
+    "部署运维"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "求界、冲突、复算与窗口提供整案修复建议、联合窗口计数、跨案复发和采证决策可用的事实。",
+      "source_anchors": [
+        "relayrift/chronology/conflict.py",
+        "relayrift/review/windows.py",
+        "relayrift/review/handoff.py",
+        "relayrift/chronology/closure.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "基线验证覆盖 12 个正常及拒绝路径；未登记有可复现缺陷的候选。",
+      "source_anchors": [
+        "relayrift/inspection.py",
+        "relayrift/chronology/analysis.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "可评估抽离时序语义与交接重放的执行边界，并保留确定证据路径和旧格式。默认银行未分配席位。",
+      "source_anchors": [
+        "relayrift/chronology/analysis.py",
+        "relayrift/chronology/closure.py",
+        "relayrift/review/handoff.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "现有钟域、封存、修订对照有可独立扩展的值班行为，且旧卷必须可读。",
+      "source_anchors": [
+        "relayrift/intake.py",
+        "relayrift/review/handoff.py",
+        "relayrift/review/compare.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "标准库内运行，仅有一套 SQLite 模式和一版交接格式，当前候选未核实有独立且必要的迁移目标。",
+      "source_anchors": [
+        "relayrift/records/schema.py",
+        "relayrift/review/handoff.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "可针对时差紧界、断连、边界等号和接收端确定重算建立独立语义验收。",
+      "source_anchors": [
+        "relayrift/chronology/closure.py",
+        "relayrift/chronology/intervals.py",
+        "relayrift/review/handoff.py"
+      ]
+    },
+    "项目维护": {
+      "status": "unsupported",
+      "reason": "当前接口和演习已经记录；评估过交接运维手册，其主要新增结果是本轮部署切换验证。",
+      "source_anchors": [
+        "relayrift/inspection.py",
+        "relayrift/web/reads.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "可基于现有固定偏移、校时边与复算对照不同的采证口径；该类型与事故诊断共享席位。",
+      "source_anchors": [
+        "relayrift/chronology/edges.py",
+        "relayrift/chronology/analysis.py",
+        "relayrift/review/compare.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "内置采集件可对照共享时钟、链路关系与影响窗口，复核两类不同的事故归因。",
+      "source_anchors": [
+        "relayrift/catalog.py",
+        "relayrift/chronology/analysis.py",
+        "relayrift/review/windows.py"
+      ]
+    },
+    "部署运维": {
+      "status": "supported",
+      "reason": "真实本机进程、WAL、条件写及独立复验提供交班落盘验证基础。",
+      "source_anchors": [
+        "relayrift/web/server.py",
+        "relayrift/records/schema.py",
+        "relayrift/records/revisions.py",
+        "relayrift/review/handoff.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "unsupported",
+      "reason": "当前可验证材料均属于同一事故复核链，跨案整理候选的主要成果仍是产品功能或诊断。",
+      "source_anchors": [
+        "relayrift/catalog.py",
+        "relayrift/review/handoff.py"
+      ]
+    }
+  },
+  "entities": [
+    {
+      "id": "folio",
+      "label": "复盘卷",
+      "relations": [
+        "拥有当前修订指针"
+      ],
+      "invariants": [
+        "卷标识唯一且首修订完整"
+      ]
+    },
+    {
+      "id": "revision",
+      "label": "修订",
+      "relations": [
+        "属于复盘卷，持有固定事实与参与范围"
+      ],
+      "invariants": [
+        "历史快照不可原位更改"
+      ]
+    },
+    {
+      "id": "clock",
+      "label": "钟域",
+      "relations": [
+        "为目击事件提供共享校时偏移"
+      ],
+      "invariants": [
+        "ref 为复算零点，不是普通登记钟域"
+      ]
+    },
+    {
+      "id": "event",
+      "label": "目击事件",
+      "relations": [
+        "依赖钟域与采集时间误差"
+      ],
+      "invariants": [
+        "采集事实不因证据搁置改变"
+      ]
+    },
+    {
+      "id": "calibration",
+      "label": "校时证据",
+      "relations": [
+        "连接两个钟域"
+      ],
+      "invariants": [
+        "上下界为闭区间且类型内身份稳定"
+      ]
+    },
+    {
+      "id": "link",
+      "label": "链路证据",
+      "relations": [
+        "连接两个目击事件"
+      ],
+      "invariants": [
+        "方向为右时刻减左时刻"
+      ]
+    },
+    {
+      "id": "impact",
+      "label": "影响窗口",
+      "relations": [
+        "消费全部约束计算的事件范围"
+      ],
+      "invariants": [
+        "含起点、不含终点"
+      ]
+    },
+    {
+      "id": "handoff",
+      "label": "交接件",
+      "relations": [
+        "绑定指定修订和所选时差结果"
+      ],
+      "invariants": [
+        "内容寻址且可复算"
+      ]
+    },
+    {
+      "id": "verdict",
+      "label": "顺序裁决",
+      "relations": [
+        "来自两事件的全卷最紧时差"
+      ],
+      "invariants": [
+        "仅严格跨过零才确认先后"
+      ]
+    },
+    {
+      "id": "conflict",
+      "label": "矛盾环",
+      "relations": [
+        "引用参与的校时、链路与目击边"
+      ],
+      "invariants": [
+        "闭合且边权和小于零"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "folio",
+      "states": [
+        "未登记",
+        "已登记"
+      ],
+      "transitions": [
+        "原子导入"
+      ],
+      "invariants": [
+        "非法卷不生成修订"
+      ]
+    },
+    {
+      "subject": "revision",
+      "states": [
+        "当前",
+        "历史"
+      ],
+      "transitions": [
+        "有效新写入推进指针"
+      ],
+      "invariants": [
+        "前置版本一致才写入"
+      ]
+    },
+    {
+      "subject": "link",
+      "states": [
+        "参与",
+        "已搁置"
+      ],
+      "transitions": [
+        "搁置",
+        "恢复"
+      ],
+      "invariants": [
+        "状态存在于修订，原事实保持"
+      ]
+    },
+    {
+      "subject": "verdict",
+      "states": [
+        "左在先",
+        "右在先",
+        "同刻",
+        "未定",
+        "矛盾"
+      ],
+      "transitions": [
+        "追加、搁置或恢复后重新推导"
+      ],
+      "invariants": [
+        "冲突时禁止报告顺序"
+      ]
+    },
+    {
+      "subject": "handoff",
+      "states": [
+        "未封存",
+        "可下载"
+      ],
+      "transitions": [
+        "从可复核修订封存"
+      ],
+      "invariants": [
+        "内容身份不受当前修订变化影响"
+      ]
+    },
+    {
+      "subject": "impact",
+      "states": [
+        "可证在内",
+        "可证在外",
+        "未定",
+        "矛盾"
+      ],
+      "transitions": [
+        "按指定窗口和修订重新推导"
+      ],
+      "invariants": [
+        "终点属于窗口外"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "材料登记与规范化",
+      "occupied_by": [
+        "复盘卷",
+        "事实身份"
+      ],
+      "available": true
+    },
+    {
+      "family": "版本化与审计",
+      "occupied_by": [
+        "修订",
+        "来源差异"
+      ],
+      "available": true
+    },
+    {
+      "family": "时间语义与传播",
+      "occupied_by": [
+        "钟域",
+        "差分边",
+        "顺序裁决"
+      ],
+      "available": true
+    },
+    {
+      "family": "恢复与冲突处置",
+      "occupied_by": [
+        "搁置",
+        "矛盾环"
+      ],
+      "available": true
+    },
+    {
+      "family": "导出与冻结",
+      "occupied_by": [
+        "交接件",
+        "独立复算"
+      ],
+      "available": true
+    },
+    {
+      "family": "影响界定",
+      "occupied_by": [
+        "影响窗口"
+      ],
+      "available": true
+    },
+    {
+      "family": "并发与锁",
+      "occupied_by": [
+        "条件追加"
+      ],
+      "available": true
+    },
+    {
+      "family": "多案证据比对",
+      "occupied_by": [
+        "修订重放和时差"
+      ],
+      "available": true
+    },
+    {
+      "family": "采证决策",
+      "occupied_by": [
+        "钟域边及其区间"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "intake",
+      "anchor": "relayrift/intake.py::check_references",
+      "workflow_id": "intake",
+      "distinct_outcome": "完整首修订或原子拒绝",
+      "contract": "端点必须已经存在或在本批"
+    },
+    {
+      "id": "append",
+      "anchor": "relayrift/records/revisions.py::revise",
+      "workflow_id": "append",
+      "distinct_outcome": "单个胜者与当前号",
+      "contract": "失效前置版本不能改事实"
+    },
+    {
+      "id": "identity",
+      "anchor": "relayrift/intake.py::merge",
+      "workflow_id": "append",
+      "distinct_outcome": "归一后的唯一记录",
+      "contract": "一致重送不写入，异内容拒绝"
+    },
+    {
+      "id": "held",
+      "anchor": "relayrift/records/snapshot.py::with_hold",
+      "workflow_id": "switch",
+      "distinct_outcome": "现态退出计算且可恢复",
+      "contract": "只调整参与状态"
+    },
+    {
+      "id": "revision",
+      "anchor": "relayrift/records/revisions.py::find",
+      "workflow_id": "switch",
+      "distinct_outcome": "历史矛盾在恢复后仍可查询",
+      "contract": "历史修订事实固定"
+    },
+    {
+      "id": "clock",
+      "anchor": "relayrift/chronology/edges.py::edge_set",
+      "workflow_id": "timeline",
+      "distinct_outcome": "参考时间具有传播紧界",
+      "contract": "共享钟域偏移，边界闭合"
+    },
+    {
+      "id": "anchor",
+      "anchor": "relayrift/chronology/intervals.py::range_between",
+      "workflow_id": "timeline",
+      "distinct_outcome": "工作台显示未锚定",
+      "contract": "无法学习到的端点保留无界"
+    },
+    {
+      "id": "pair",
+      "anchor": "relayrift/chronology/analysis.py::pair",
+      "workflow_id": "pair",
+      "distinct_outcome": "时差与严格先后同屏",
+      "contract": "相对时差可有界且正负有方向"
+    },
+    {
+      "id": "path",
+      "anchor": "relayrift/chronology/closure.py::path",
+      "workflow_id": "pair",
+      "distinct_outcome": "正反两个边界都可复核",
+      "contract": "紧界等于带来源路径之和"
+    },
+    {
+      "id": "conflict",
+      "anchor": "relayrift/chronology/conflict.py::negative_cycle",
+      "workflow_id": "conflict",
+      "distinct_outcome": "矛盾环逐边追踪",
+      "contract": "冲突环上权重和为负"
+    },
+    {
+      "id": "window",
+      "anchor": "relayrift/review/windows.py::impact",
+      "workflow_id": "window",
+      "distinct_outcome": "逐事件三态及窗口边界",
+      "contract": "结尾毫秒排除在外"
+    },
+    {
+      "id": "compare",
+      "anchor": "relayrift/review/compare.py::compare",
+      "workflow_id": "compare",
+      "distinct_outcome": "判定变化与证据变化同时显示",
+      "contract": "两个时间范围各自在原约束中求得"
+    },
+    {
+      "id": "claim",
+      "anchor": "relayrift/review/claims.py::claim_pairs",
+      "workflow_id": "seal",
+      "distinct_outcome": "规范的事件对与时差",
+      "contract": "每对身份只收一次，允许未定"
+    },
+    {
+      "id": "seal",
+      "anchor": "relayrift/review/handoff.py::seal",
+      "workflow_id": "seal",
+      "distinct_outcome": "可按内容摘要重复封存",
+      "contract": "封存钉住指定修订和说明"
+    },
+    {
+      "id": "download",
+      "anchor": "relayrift/records/packets.py::retrieve",
+      "workflow_id": "download",
+      "distinct_outcome": "旧材料有稳定下载地址",
+      "contract": "下载重现同一封存材料"
+    },
+    {
+      "id": "verify",
+      "anchor": "relayrift/review/handoff.py::verify",
+      "workflow_id": "replay",
+      "distinct_outcome": "第二实例确认内容及裁决",
+      "contract": "有效结论须来自原始证据重算"
+    },
+    {
+      "id": "validate",
+      "anchor": "relayrift/records/snapshot.py::checked_snapshot",
+      "workflow_id": "replay",
+      "distinct_outcome": "拒绝不合约的快照",
+      "contract": "语义与原始导入同约束"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "sample",
+      "description": "识别重复样本需使用固定初始内容，同时允许现场当前修订继续推进。",
+      "observable_failure": "未知演习标识或同号异内容被拒"
+    },
+    {
+      "workflow_id": "intake",
+      "description": "允许在一个请求中提交互相引用的事实，但出现缺失时不能留下半卷。",
+      "observable_failure": "端点缺失或已有同名卷时无部分写入"
+    },
+    {
+      "workflow_id": "append",
+      "description": "写入竞争与重送都可能带相同前置修订，但只有基于实际当前状态才可接受。",
+      "observable_failure": "新旧内容冲突或过期时拒绝并保留历史"
+    },
+    {
+      "workflow_id": "switch",
+      "description": "搁置材料从计算退出，材料身份和原始修订仍需保留。",
+      "observable_failure": "无法搁置原始目击事件或不存在的材料"
+    },
+    {
+      "workflow_id": "timeline",
+      "description": "漏接参考零点会失去绝对范围，但不能由此抹去事件间可证关系。",
+      "observable_failure": "断连范围保留为无界，矛盾时暂停裁决"
+    },
+    {
+      "workflow_id": "pair",
+      "description": "共享偏移在时差中会抵消，从各自绝对范围相减可能过宽。",
+      "observable_failure": "不在同一修订的事件收到明确错误，断连顺序为未定"
+    },
+    {
+      "workflow_id": "conflict",
+      "description": "矛盾可能出现在无锚分量，避开该分量给部分结论会违反当前整卷规则。",
+      "observable_failure": "单个矛盾分量使全卷停止出具顺序与交接"
+    },
+    {
+      "workflow_id": "window",
+      "description": "越过边界与恰好等于边界在整数半开约定下有不同现场含义。",
+      "observable_failure": "空窗口拒绝，冲突时窗口裁决暂停"
+    },
+    {
+      "workflow_id": "compare",
+      "description": "材料增加与搁置可能同时改变裁决，证据差异与判断必须各自忠实。",
+      "observable_failure": "无法读取的修订为错误，未登记事件在该侧为缺失"
+    },
+    {
+      "workflow_id": "seal",
+      "description": "封存钉住指定历史修订，计算耗时内推进当前修订不改变交付身份。",
+      "observable_failure": "矛盾卷和空结论被拒"
+    },
+    {
+      "workflow_id": "download",
+      "description": "列表可持续增长，取交接件必须由稳定内容标识定位，不凭当前修订猜测。",
+      "observable_failure": "不存在的摘要返回 404"
+    },
+    {
+      "workflow_id": "replay",
+      "description": "文件摘要正确仍可能携带伪造结论，需要根据原始事实独立复算。",
+      "observable_failure": "重算失败拒收且不写入接收库"
+    }
+  ],
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "maximum_project_prompts": 10,
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "minimum_active_prompts": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "代码重构": 15,
+      "功能优化": 15,
+      "质量保障": 15,
+      "技术讨论": 15,
+      "问题排查与诊断": 15,
+      "部署运维": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "prompt_anchors": [
+    {
+      "id": "1-intake",
+      "task_type": "功能开发",
+      "capability_family": "材料登记与规范化",
+      "subject": "批内引用",
+      "state": "同时登记钟域与事件",
+      "invariant": "端点必须已经存在或在本批",
+      "observable": "完整首修订或原子拒绝",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "relayrift/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/intake.py"
+        ],
+        "functions": [
+          "check_references"
+        ]
+      },
+      "workflow_ids": [
+        "intake"
+      ],
+      "extension_seam_id": "intake"
+    },
+    {
+      "id": "1-identity",
+      "task_type": "功能开发",
+      "capability_family": "材料登记与规范化",
+      "subject": "事件身份",
+      "state": "同标识事实重送",
+      "invariant": "一致重送不写入，异内容拒绝",
+      "observable": "归一后的唯一记录",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "relayrift/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/intake.py"
+        ],
+        "functions": [
+          "merge"
+        ]
+      },
+      "workflow_ids": [
+        "append"
+      ],
+      "extension_seam_id": "identity"
+    },
+    {
+      "id": "1-held",
+      "task_type": "功能开发",
+      "capability_family": "恢复与冲突处置",
+      "subject": "链路参与",
+      "state": "按证据类型搁置",
+      "invariant": "只调整参与状态",
+      "observable": "现态退出计算且可恢复",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "relayrift/records/snapshot.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/snapshot.py"
+        ],
+        "functions": [
+          "with_hold"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ],
+      "extension_seam_id": "held"
+    },
+    {
+      "id": "1-revision",
+      "task_type": "功能开发",
+      "capability_family": "版本化与审计",
+      "subject": "历史裁决依据",
+      "state": "当前修订已推进",
+      "invariant": "历史修订事实固定",
+      "observable": "历史矛盾在恢复后仍可查询",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "relayrift/records/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/revisions.py"
+        ],
+        "functions": [
+          "find"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ],
+      "extension_seam_id": "revision"
+    },
+    {
+      "id": "1-clock",
+      "task_type": "功能开发",
+      "capability_family": "时间语义与传播",
+      "subject": "本地采集毫秒",
+      "state": "偏移和独立采集误差并存",
+      "invariant": "共享钟域偏移，边界闭合",
+      "observable": "参考时间具有传播紧界",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/edges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/edges.py"
+        ],
+        "functions": [
+          "edge_set"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ],
+      "extension_seam_id": "clock"
+    },
+    {
+      "id": "1-anchor",
+      "task_type": "功能开发",
+      "capability_family": "采证决策",
+      "subject": "参考时间锚点",
+      "state": "独立分量无零点连边",
+      "invariant": "无法学习到的端点保留无界",
+      "observable": "工作台显示未锚定",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/intervals.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/intervals.py"
+        ],
+        "functions": [
+          "range_between"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ],
+      "extension_seam_id": "anchor"
+    },
+    {
+      "id": "1-pair",
+      "task_type": "功能开发",
+      "capability_family": "时间语义与传播",
+      "subject": "严格先后",
+      "state": "两个同钟事件无绝对校时",
+      "invariant": "相对时差可有界且正负有方向",
+      "observable": "时差与严格先后同屏",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/analysis.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/analysis.py"
+        ],
+        "functions": [
+          "pair"
+        ]
+      },
+      "workflow_ids": [
+        "pair"
+      ],
+      "extension_seam_id": "pair"
+    },
+    {
+      "id": "1-path",
+      "task_type": "功能开发",
+      "capability_family": "时间语义与传播",
+      "subject": "边界来源",
+      "state": "多条路径给出同一端点约束",
+      "invariant": "紧界等于带来源路径之和",
+      "observable": "正反两个边界都可复核",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "relayrift/chronology/closure.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/closure.py"
+        ],
+        "functions": [
+          "path"
+        ]
+      },
+      "workflow_ids": [
+        "pair"
+      ],
+      "extension_seam_id": "path"
+    },
+    {
+      "id": "1-conflict",
+      "task_type": "功能开发",
+      "capability_family": "恢复与冲突处置",
+      "subject": "矛盾证据",
+      "state": "全图有不可能同时成立的约束",
+      "invariant": "冲突环上权重和为负",
+      "observable": "矛盾环逐边追踪",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "relayrift/chronology/conflict.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/conflict.py"
+        ],
+        "functions": [
+          "negative_cycle"
+        ]
+      },
+      "workflow_ids": [
+        "conflict"
+      ],
+      "extension_seam_id": "conflict"
+    },
+    {
+      "id": "1-window",
+      "task_type": "功能开发",
+      "capability_family": "影响界定",
+      "subject": "影响窗口",
+      "state": "事件范围触及半开边界",
+      "invariant": "结尾毫秒排除在外",
+      "observable": "逐事件三态及窗口边界",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/review/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/windows.py"
+        ],
+        "functions": [
+          "impact"
+        ]
+      },
+      "workflow_ids": [
+        "window"
+      ],
+      "extension_seam_id": "window"
+    },
+    {
+      "id": "1-compare",
+      "task_type": "功能开发",
+      "capability_family": "多案证据比对",
+      "subject": "修订时差对照",
+      "state": "两次修订裁决差异",
+      "invariant": "两个时间范围各自在原约束中求得",
+      "observable": "判定变化与证据变化同时显示",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/compare.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/compare.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ],
+      "extension_seam_id": "compare"
+    },
+    {
+      "id": "1-claim",
+      "task_type": "功能开发",
+      "capability_family": "导出与冻结",
+      "subject": "结论选集",
+      "state": "交接只列指定事件对",
+      "invariant": "每对身份只收一次，允许未定",
+      "observable": "规范的事件对与时差",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/review/claims.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/claims.py"
+        ],
+        "functions": [
+          "claim_pairs"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ],
+      "extension_seam_id": "claim"
+    },
+    {
+      "id": "1-seal",
+      "task_type": "功能开发",
+      "capability_family": "导出与冻结",
+      "subject": "交接封存快照",
+      "state": "当前水位可继续推进",
+      "invariant": "封存钉住指定修订和说明",
+      "observable": "可按内容摘要重复封存",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ],
+      "extension_seam_id": "seal"
+    },
+    {
+      "id": "1-verify",
+      "task_type": "功能开发",
+      "capability_family": "导出与冻结",
+      "subject": "接班端复算",
+      "state": "文件已离开原卷数据库",
+      "invariant": "有效结论须来自原始证据重算",
+      "observable": "第二实例确认内容及裁决",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "verify"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ],
+      "extension_seam_id": "verify"
+    },
+    {
+      "id": "1-validate",
+      "task_type": "功能开发",
+      "capability_family": "材料登记与规范化",
+      "subject": "接收快照规范化",
+      "state": "交接件可带不合规事实及搁置项",
+      "invariant": "语义与原始导入同约束",
+      "observable": "拒绝不合约的快照",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/records/snapshot.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/snapshot.py"
+        ],
+        "functions": [
+          "checked_snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ],
+      "extension_seam_id": "validate"
+    },
+    {
+      "id": "2-intake",
+      "task_type": "代码重构",
+      "capability_family": "材料登记与规范化",
+      "subject": "批内引用",
+      "state": "同时登记钟域与事件",
+      "invariant": "端点必须已经存在或在本批",
+      "observable": "完整首修订或原子拒绝",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "relayrift/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/intake.py"
+        ],
+        "functions": [
+          "check_references"
+        ]
+      },
+      "workflow_ids": [
+        "intake"
+      ]
+    },
+    {
+      "id": "2-append",
+      "task_type": "代码重构",
+      "capability_family": "并发与锁",
+      "subject": "当前修订",
+      "state": "多个采集者条件追加",
+      "invariant": "失效前置版本不能改事实",
+      "observable": "单个胜者与当前号",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "relayrift/records/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/revisions.py"
+        ],
+        "functions": [
+          "revise"
+        ]
+      },
+      "workflow_ids": [
+        "append"
+      ]
+    },
+    {
+      "id": "2-identity",
+      "task_type": "代码重构",
+      "capability_family": "材料登记与规范化",
+      "subject": "事件身份",
+      "state": "同标识事实重送",
+      "invariant": "一致重送不写入，异内容拒绝",
+      "observable": "归一后的唯一记录",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "relayrift/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/intake.py"
+        ],
+        "functions": [
+          "merge"
+        ]
+      },
+      "workflow_ids": [
+        "append"
+      ]
+    },
+    {
+      "id": "2-held",
+      "task_type": "代码重构",
+      "capability_family": "恢复与冲突处置",
+      "subject": "链路参与",
+      "state": "按证据类型搁置",
+      "invariant": "只调整参与状态",
+      "observable": "现态退出计算且可恢复",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "relayrift/records/snapshot.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/snapshot.py"
+        ],
+        "functions": [
+          "with_hold"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "2-revision",
+      "task_type": "代码重构",
+      "capability_family": "版本化与审计",
+      "subject": "历史裁决依据",
+      "state": "当前修订已推进",
+      "invariant": "历史修订事实固定",
+      "observable": "历史矛盾在恢复后仍可查询",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "relayrift/records/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/revisions.py"
+        ],
+        "functions": [
+          "find"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "2-clock",
+      "task_type": "代码重构",
+      "capability_family": "时间语义与传播",
+      "subject": "本地采集毫秒",
+      "state": "偏移和独立采集误差并存",
+      "invariant": "共享钟域偏移，边界闭合",
+      "observable": "参考时间具有传播紧界",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/edges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/edges.py"
+        ],
+        "functions": [
+          "edge_set"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "2-anchor",
+      "task_type": "代码重构",
+      "capability_family": "采证决策",
+      "subject": "参考时间锚点",
+      "state": "独立分量无零点连边",
+      "invariant": "无法学习到的端点保留无界",
+      "observable": "工作台显示未锚定",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/intervals.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/intervals.py"
+        ],
+        "functions": [
+          "range_between"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "2-pair",
+      "task_type": "代码重构",
+      "capability_family": "时间语义与传播",
+      "subject": "严格先后",
+      "state": "两个同钟事件无绝对校时",
+      "invariant": "相对时差可有界且正负有方向",
+      "observable": "时差与严格先后同屏",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/analysis.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/analysis.py"
+        ],
+        "functions": [
+          "pair"
+        ]
+      },
+      "workflow_ids": [
+        "pair"
+      ]
+    },
+    {
+      "id": "2-path",
+      "task_type": "代码重构",
+      "capability_family": "时间语义与传播",
+      "subject": "边界来源",
+      "state": "多条路径给出同一端点约束",
+      "invariant": "紧界等于带来源路径之和",
+      "observable": "正反两个边界都可复核",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "relayrift/chronology/closure.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/closure.py"
+        ],
+        "functions": [
+          "path"
+        ]
+      },
+      "workflow_ids": [
+        "pair"
+      ]
+    },
+    {
+      "id": "2-conflict",
+      "task_type": "代码重构",
+      "capability_family": "恢复与冲突处置",
+      "subject": "矛盾证据",
+      "state": "全图有不可能同时成立的约束",
+      "invariant": "冲突环上权重和为负",
+      "observable": "矛盾环逐边追踪",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "relayrift/chronology/conflict.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/conflict.py"
+        ],
+        "functions": [
+          "negative_cycle"
+        ]
+      },
+      "workflow_ids": [
+        "conflict"
+      ]
+    },
+    {
+      "id": "2-window",
+      "task_type": "代码重构",
+      "capability_family": "影响界定",
+      "subject": "影响窗口",
+      "state": "事件范围触及半开边界",
+      "invariant": "结尾毫秒排除在外",
+      "observable": "逐事件三态及窗口边界",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/review/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/windows.py"
+        ],
+        "functions": [
+          "impact"
+        ]
+      },
+      "workflow_ids": [
+        "window"
+      ]
+    },
+    {
+      "id": "2-compare",
+      "task_type": "代码重构",
+      "capability_family": "多案证据比对",
+      "subject": "修订时差对照",
+      "state": "两次修订裁决差异",
+      "invariant": "两个时间范围各自在原约束中求得",
+      "observable": "判定变化与证据变化同时显示",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/compare.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/compare.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "2-claim",
+      "task_type": "代码重构",
+      "capability_family": "导出与冻结",
+      "subject": "结论选集",
+      "state": "交接只列指定事件对",
+      "invariant": "每对身份只收一次，允许未定",
+      "observable": "规范的事件对与时差",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/review/claims.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/claims.py"
+        ],
+        "functions": [
+          "claim_pairs"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "2-seal",
+      "task_type": "代码重构",
+      "capability_family": "导出与冻结",
+      "subject": "交接封存快照",
+      "state": "当前水位可继续推进",
+      "invariant": "封存钉住指定修订和说明",
+      "observable": "可按内容摘要重复封存",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "2-verify",
+      "task_type": "代码重构",
+      "capability_family": "导出与冻结",
+      "subject": "接班端复算",
+      "state": "文件已离开原卷数据库",
+      "invariant": "有效结论须来自原始证据重算",
+      "observable": "第二实例确认内容及裁决",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "verify"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "3-sample",
+      "task_type": "功能优化",
+      "capability_family": "材料登记与规范化",
+      "subject": "样本目录",
+      "state": "按固定身份选择采集卷",
+      "invariant": "目录项绑定相应文件",
+      "observable": "同一样本可复载",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "relayrift/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/catalog.py"
+        ],
+        "functions": [
+          "demos"
+        ]
+      },
+      "workflow_ids": [
+        "sample"
+      ]
+    },
+    {
+      "id": "3-intake",
+      "task_type": "功能优化",
+      "capability_family": "材料登记与规范化",
+      "subject": "批内引用",
+      "state": "同时登记钟域与事件",
+      "invariant": "端点必须已经存在或在本批",
+      "observable": "完整首修订或原子拒绝",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "relayrift/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/intake.py"
+        ],
+        "functions": [
+          "check_references"
+        ]
+      },
+      "workflow_ids": [
+        "intake"
+      ]
+    },
+    {
+      "id": "3-append",
+      "task_type": "功能优化",
+      "capability_family": "并发与锁",
+      "subject": "当前修订",
+      "state": "多个采集者条件追加",
+      "invariant": "失效前置版本不能改事实",
+      "observable": "单个胜者与当前号",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "relayrift/records/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/revisions.py"
+        ],
+        "functions": [
+          "revise"
+        ]
+      },
+      "workflow_ids": [
+        "append"
+      ]
+    },
+    {
+      "id": "3-identity",
+      "task_type": "功能优化",
+      "capability_family": "材料登记与规范化",
+      "subject": "事件身份",
+      "state": "同标识事实重送",
+      "invariant": "一致重送不写入，异内容拒绝",
+      "observable": "归一后的唯一记录",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "relayrift/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/intake.py"
+        ],
+        "functions": [
+          "merge"
+        ]
+      },
+      "workflow_ids": [
+        "append"
+      ]
+    },
+    {
+      "id": "3-held",
+      "task_type": "功能优化",
+      "capability_family": "恢复与冲突处置",
+      "subject": "链路参与",
+      "state": "按证据类型搁置",
+      "invariant": "只调整参与状态",
+      "observable": "现态退出计算且可恢复",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "relayrift/records/snapshot.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/snapshot.py"
+        ],
+        "functions": [
+          "with_hold"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "3-revision",
+      "task_type": "功能优化",
+      "capability_family": "版本化与审计",
+      "subject": "历史裁决依据",
+      "state": "当前修订已推进",
+      "invariant": "历史修订事实固定",
+      "observable": "历史矛盾在恢复后仍可查询",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "relayrift/records/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/revisions.py"
+        ],
+        "functions": [
+          "find"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "3-clock",
+      "task_type": "功能优化",
+      "capability_family": "时间语义与传播",
+      "subject": "本地采集毫秒",
+      "state": "偏移和独立采集误差并存",
+      "invariant": "共享钟域偏移，边界闭合",
+      "observable": "参考时间具有传播紧界",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/edges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/edges.py"
+        ],
+        "functions": [
+          "edge_set"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "3-anchor",
+      "task_type": "功能优化",
+      "capability_family": "采证决策",
+      "subject": "参考时间锚点",
+      "state": "独立分量无零点连边",
+      "invariant": "无法学习到的端点保留无界",
+      "observable": "工作台显示未锚定",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/intervals.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/intervals.py"
+        ],
+        "functions": [
+          "range_between"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "3-pair",
+      "task_type": "功能优化",
+      "capability_family": "时间语义与传播",
+      "subject": "严格先后",
+      "state": "两个同钟事件无绝对校时",
+      "invariant": "相对时差可有界且正负有方向",
+      "observable": "时差与严格先后同屏",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/analysis.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/analysis.py"
+        ],
+        "functions": [
+          "pair"
+        ]
+      },
+      "workflow_ids": [
+        "pair"
+      ]
+    },
+    {
+      "id": "3-path",
+      "task_type": "功能优化",
+      "capability_family": "时间语义与传播",
+      "subject": "边界来源",
+      "state": "多条路径给出同一端点约束",
+      "invariant": "紧界等于带来源路径之和",
+      "observable": "正反两个边界都可复核",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "relayrift/chronology/closure.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/closure.py"
+        ],
+        "functions": [
+          "path"
+        ]
+      },
+      "workflow_ids": [
+        "pair"
+      ]
+    },
+    {
+      "id": "3-conflict",
+      "task_type": "功能优化",
+      "capability_family": "恢复与冲突处置",
+      "subject": "矛盾证据",
+      "state": "全图有不可能同时成立的约束",
+      "invariant": "冲突环上权重和为负",
+      "observable": "矛盾环逐边追踪",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "relayrift/chronology/conflict.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/conflict.py"
+        ],
+        "functions": [
+          "negative_cycle"
+        ]
+      },
+      "workflow_ids": [
+        "conflict"
+      ]
+    },
+    {
+      "id": "3-window",
+      "task_type": "功能优化",
+      "capability_family": "影响界定",
+      "subject": "影响窗口",
+      "state": "事件范围触及半开边界",
+      "invariant": "结尾毫秒排除在外",
+      "observable": "逐事件三态及窗口边界",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/review/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/windows.py"
+        ],
+        "functions": [
+          "impact"
+        ]
+      },
+      "workflow_ids": [
+        "window"
+      ]
+    },
+    {
+      "id": "3-compare",
+      "task_type": "功能优化",
+      "capability_family": "多案证据比对",
+      "subject": "修订时差对照",
+      "state": "两次修订裁决差异",
+      "invariant": "两个时间范围各自在原约束中求得",
+      "observable": "判定变化与证据变化同时显示",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/compare.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/compare.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "3-seal",
+      "task_type": "功能优化",
+      "capability_family": "导出与冻结",
+      "subject": "交接封存快照",
+      "state": "当前水位可继续推进",
+      "invariant": "封存钉住指定修订和说明",
+      "observable": "可按内容摘要重复封存",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "3-verify",
+      "task_type": "功能优化",
+      "capability_family": "导出与冻结",
+      "subject": "接班端复算",
+      "state": "文件已离开原卷数据库",
+      "invariant": "有效结论须来自原始证据重算",
+      "observable": "第二实例确认内容及裁决",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "verify"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "4-intake",
+      "task_type": "质量保障",
+      "capability_family": "材料登记与规范化",
+      "subject": "批内引用",
+      "state": "同时登记钟域与事件",
+      "invariant": "端点必须已经存在或在本批",
+      "observable": "完整首修订或原子拒绝",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "relayrift/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/intake.py"
+        ],
+        "functions": [
+          "check_references"
+        ]
+      },
+      "workflow_ids": [
+        "intake"
+      ]
+    },
+    {
+      "id": "4-append",
+      "task_type": "质量保障",
+      "capability_family": "并发与锁",
+      "subject": "当前修订",
+      "state": "多个采集者条件追加",
+      "invariant": "失效前置版本不能改事实",
+      "observable": "单个胜者与当前号",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "relayrift/records/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/revisions.py"
+        ],
+        "functions": [
+          "revise"
+        ]
+      },
+      "workflow_ids": [
+        "append"
+      ]
+    },
+    {
+      "id": "4-identity",
+      "task_type": "质量保障",
+      "capability_family": "材料登记与规范化",
+      "subject": "事件身份",
+      "state": "同标识事实重送",
+      "invariant": "一致重送不写入，异内容拒绝",
+      "observable": "归一后的唯一记录",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "relayrift/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/intake.py"
+        ],
+        "functions": [
+          "merge"
+        ]
+      },
+      "workflow_ids": [
+        "append"
+      ]
+    },
+    {
+      "id": "4-held",
+      "task_type": "质量保障",
+      "capability_family": "恢复与冲突处置",
+      "subject": "链路参与",
+      "state": "按证据类型搁置",
+      "invariant": "只调整参与状态",
+      "observable": "现态退出计算且可恢复",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "relayrift/records/snapshot.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/snapshot.py"
+        ],
+        "functions": [
+          "with_hold"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "4-revision",
+      "task_type": "质量保障",
+      "capability_family": "版本化与审计",
+      "subject": "历史裁决依据",
+      "state": "当前修订已推进",
+      "invariant": "历史修订事实固定",
+      "observable": "历史矛盾在恢复后仍可查询",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "relayrift/records/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/revisions.py"
+        ],
+        "functions": [
+          "find"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "4-clock",
+      "task_type": "质量保障",
+      "capability_family": "时间语义与传播",
+      "subject": "本地采集毫秒",
+      "state": "偏移和独立采集误差并存",
+      "invariant": "共享钟域偏移，边界闭合",
+      "observable": "参考时间具有传播紧界",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/edges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/edges.py"
+        ],
+        "functions": [
+          "edge_set"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "4-anchor",
+      "task_type": "质量保障",
+      "capability_family": "采证决策",
+      "subject": "参考时间锚点",
+      "state": "独立分量无零点连边",
+      "invariant": "无法学习到的端点保留无界",
+      "observable": "工作台显示未锚定",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/intervals.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/intervals.py"
+        ],
+        "functions": [
+          "range_between"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "4-pair",
+      "task_type": "质量保障",
+      "capability_family": "时间语义与传播",
+      "subject": "严格先后",
+      "state": "两个同钟事件无绝对校时",
+      "invariant": "相对时差可有界且正负有方向",
+      "observable": "时差与严格先后同屏",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/analysis.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/analysis.py"
+        ],
+        "functions": [
+          "pair"
+        ]
+      },
+      "workflow_ids": [
+        "pair"
+      ]
+    },
+    {
+      "id": "4-path",
+      "task_type": "质量保障",
+      "capability_family": "时间语义与传播",
+      "subject": "边界来源",
+      "state": "多条路径给出同一端点约束",
+      "invariant": "紧界等于带来源路径之和",
+      "observable": "正反两个边界都可复核",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "relayrift/chronology/closure.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/closure.py"
+        ],
+        "functions": [
+          "path"
+        ]
+      },
+      "workflow_ids": [
+        "pair"
+      ]
+    },
+    {
+      "id": "4-conflict",
+      "task_type": "质量保障",
+      "capability_family": "恢复与冲突处置",
+      "subject": "矛盾证据",
+      "state": "全图有不可能同时成立的约束",
+      "invariant": "冲突环上权重和为负",
+      "observable": "矛盾环逐边追踪",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "relayrift/chronology/conflict.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/conflict.py"
+        ],
+        "functions": [
+          "negative_cycle"
+        ]
+      },
+      "workflow_ids": [
+        "conflict"
+      ]
+    },
+    {
+      "id": "4-window",
+      "task_type": "质量保障",
+      "capability_family": "影响界定",
+      "subject": "影响窗口",
+      "state": "事件范围触及半开边界",
+      "invariant": "结尾毫秒排除在外",
+      "observable": "逐事件三态及窗口边界",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/review/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/windows.py"
+        ],
+        "functions": [
+          "impact"
+        ]
+      },
+      "workflow_ids": [
+        "window"
+      ]
+    },
+    {
+      "id": "4-compare",
+      "task_type": "质量保障",
+      "capability_family": "多案证据比对",
+      "subject": "修订时差对照",
+      "state": "两次修订裁决差异",
+      "invariant": "两个时间范围各自在原约束中求得",
+      "observable": "判定变化与证据变化同时显示",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/compare.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/compare.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "4-claim",
+      "task_type": "质量保障",
+      "capability_family": "导出与冻结",
+      "subject": "结论选集",
+      "state": "交接只列指定事件对",
+      "invariant": "每对身份只收一次，允许未定",
+      "observable": "规范的事件对与时差",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/review/claims.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/claims.py"
+        ],
+        "functions": [
+          "claim_pairs"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "4-seal",
+      "task_type": "质量保障",
+      "capability_family": "导出与冻结",
+      "subject": "交接封存快照",
+      "state": "当前水位可继续推进",
+      "invariant": "封存钉住指定修订和说明",
+      "observable": "可按内容摘要重复封存",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "4-verify",
+      "task_type": "质量保障",
+      "capability_family": "导出与冻结",
+      "subject": "接班端复算",
+      "state": "文件已离开原卷数据库",
+      "invariant": "有效结论须来自原始证据重算",
+      "observable": "第二实例确认内容及裁决",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "verify"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "4-validate",
+      "task_type": "质量保障",
+      "capability_family": "材料登记与规范化",
+      "subject": "接收快照规范化",
+      "state": "交接件可带不合规事实及搁置项",
+      "invariant": "语义与原始导入同约束",
+      "observable": "拒绝不合约的快照",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/records/snapshot.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/snapshot.py"
+        ],
+        "functions": [
+          "checked_snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "5-intake",
+      "task_type": "技术讨论",
+      "capability_family": "材料登记与规范化",
+      "subject": "批内引用",
+      "state": "同时登记钟域与事件",
+      "invariant": "端点必须已经存在或在本批",
+      "observable": "完整首修订或原子拒绝",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "relayrift/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/intake.py"
+        ],
+        "functions": [
+          "check_references"
+        ]
+      },
+      "workflow_ids": [
+        "intake"
+      ]
+    },
+    {
+      "id": "5-held",
+      "task_type": "技术讨论",
+      "capability_family": "恢复与冲突处置",
+      "subject": "链路参与",
+      "state": "按证据类型搁置",
+      "invariant": "只调整参与状态",
+      "observable": "现态退出计算且可恢复",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "relayrift/records/snapshot.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/snapshot.py"
+        ],
+        "functions": [
+          "with_hold"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "5-revision",
+      "task_type": "技术讨论",
+      "capability_family": "版本化与审计",
+      "subject": "历史裁决依据",
+      "state": "当前修订已推进",
+      "invariant": "历史修订事实固定",
+      "observable": "历史矛盾在恢复后仍可查询",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "relayrift/records/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/revisions.py"
+        ],
+        "functions": [
+          "find"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "5-clock",
+      "task_type": "技术讨论",
+      "capability_family": "时间语义与传播",
+      "subject": "本地采集毫秒",
+      "state": "偏移和独立采集误差并存",
+      "invariant": "共享钟域偏移，边界闭合",
+      "observable": "参考时间具有传播紧界",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/edges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/edges.py"
+        ],
+        "functions": [
+          "edge_set"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "5-anchor",
+      "task_type": "技术讨论",
+      "capability_family": "采证决策",
+      "subject": "参考时间锚点",
+      "state": "独立分量无零点连边",
+      "invariant": "无法学习到的端点保留无界",
+      "observable": "工作台显示未锚定",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/intervals.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/intervals.py"
+        ],
+        "functions": [
+          "range_between"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "5-pair",
+      "task_type": "技术讨论",
+      "capability_family": "时间语义与传播",
+      "subject": "严格先后",
+      "state": "两个同钟事件无绝对校时",
+      "invariant": "相对时差可有界且正负有方向",
+      "observable": "时差与严格先后同屏",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/analysis.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/analysis.py"
+        ],
+        "functions": [
+          "pair"
+        ]
+      },
+      "workflow_ids": [
+        "pair"
+      ]
+    },
+    {
+      "id": "5-path",
+      "task_type": "技术讨论",
+      "capability_family": "时间语义与传播",
+      "subject": "边界来源",
+      "state": "多条路径给出同一端点约束",
+      "invariant": "紧界等于带来源路径之和",
+      "observable": "正反两个边界都可复核",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "relayrift/chronology/closure.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/closure.py"
+        ],
+        "functions": [
+          "path"
+        ]
+      },
+      "workflow_ids": [
+        "pair"
+      ]
+    },
+    {
+      "id": "5-conflict",
+      "task_type": "技术讨论",
+      "capability_family": "恢复与冲突处置",
+      "subject": "矛盾证据",
+      "state": "全图有不可能同时成立的约束",
+      "invariant": "冲突环上权重和为负",
+      "observable": "矛盾环逐边追踪",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "relayrift/chronology/conflict.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/conflict.py"
+        ],
+        "functions": [
+          "negative_cycle"
+        ]
+      },
+      "workflow_ids": [
+        "conflict"
+      ]
+    },
+    {
+      "id": "5-window",
+      "task_type": "技术讨论",
+      "capability_family": "影响界定",
+      "subject": "影响窗口",
+      "state": "事件范围触及半开边界",
+      "invariant": "结尾毫秒排除在外",
+      "observable": "逐事件三态及窗口边界",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/review/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/windows.py"
+        ],
+        "functions": [
+          "impact"
+        ]
+      },
+      "workflow_ids": [
+        "window"
+      ]
+    },
+    {
+      "id": "5-compare",
+      "task_type": "技术讨论",
+      "capability_family": "多案证据比对",
+      "subject": "修订时差对照",
+      "state": "两次修订裁决差异",
+      "invariant": "两个时间范围各自在原约束中求得",
+      "observable": "判定变化与证据变化同时显示",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/compare.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/compare.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "5-claim",
+      "task_type": "技术讨论",
+      "capability_family": "导出与冻结",
+      "subject": "结论选集",
+      "state": "交接只列指定事件对",
+      "invariant": "每对身份只收一次，允许未定",
+      "observable": "规范的事件对与时差",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/review/claims.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/claims.py"
+        ],
+        "functions": [
+          "claim_pairs"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "5-seal",
+      "task_type": "技术讨论",
+      "capability_family": "导出与冻结",
+      "subject": "交接封存快照",
+      "state": "当前水位可继续推进",
+      "invariant": "封存钉住指定修订和说明",
+      "observable": "可按内容摘要重复封存",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "5-download",
+      "task_type": "技术讨论",
+      "capability_family": "导出与冻结",
+      "subject": "已封存材料",
+      "state": "交接件按摘要已经登记",
+      "invariant": "下载重现同一封存材料",
+      "observable": "旧材料有稳定下载地址",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "relayrift/records/packets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/packets.py"
+        ],
+        "functions": [
+          "retrieve"
+        ]
+      },
+      "workflow_ids": [
+        "download"
+      ]
+    },
+    {
+      "id": "5-verify",
+      "task_type": "技术讨论",
+      "capability_family": "导出与冻结",
+      "subject": "接班端复算",
+      "state": "文件已离开原卷数据库",
+      "invariant": "有效结论须来自原始证据重算",
+      "observable": "第二实例确认内容及裁决",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "verify"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "5-validate",
+      "task_type": "技术讨论",
+      "capability_family": "材料登记与规范化",
+      "subject": "接收快照规范化",
+      "state": "交接件可带不合规事实及搁置项",
+      "invariant": "语义与原始导入同约束",
+      "observable": "拒绝不合约的快照",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/records/snapshot.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/snapshot.py"
+        ],
+        "functions": [
+          "checked_snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "6-sample",
+      "task_type": "问题排查与诊断",
+      "capability_family": "材料登记与规范化",
+      "subject": "样本目录",
+      "state": "按固定身份选择采集卷",
+      "invariant": "目录项绑定相应文件",
+      "observable": "同一样本可复载",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "relayrift/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/catalog.py"
+        ],
+        "functions": [
+          "demos"
+        ]
+      },
+      "workflow_ids": [
+        "sample"
+      ]
+    },
+    {
+      "id": "6-intake",
+      "task_type": "问题排查与诊断",
+      "capability_family": "材料登记与规范化",
+      "subject": "批内引用",
+      "state": "同时登记钟域与事件",
+      "invariant": "端点必须已经存在或在本批",
+      "observable": "完整首修订或原子拒绝",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "relayrift/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/intake.py"
+        ],
+        "functions": [
+          "check_references"
+        ]
+      },
+      "workflow_ids": [
+        "intake"
+      ]
+    },
+    {
+      "id": "6-held",
+      "task_type": "问题排查与诊断",
+      "capability_family": "恢复与冲突处置",
+      "subject": "链路参与",
+      "state": "按证据类型搁置",
+      "invariant": "只调整参与状态",
+      "observable": "现态退出计算且可恢复",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "relayrift/records/snapshot.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/snapshot.py"
+        ],
+        "functions": [
+          "with_hold"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "6-revision",
+      "task_type": "问题排查与诊断",
+      "capability_family": "版本化与审计",
+      "subject": "历史裁决依据",
+      "state": "当前修订已推进",
+      "invariant": "历史修订事实固定",
+      "observable": "历史矛盾在恢复后仍可查询",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "relayrift/records/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/revisions.py"
+        ],
+        "functions": [
+          "find"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "6-clock",
+      "task_type": "问题排查与诊断",
+      "capability_family": "时间语义与传播",
+      "subject": "本地采集毫秒",
+      "state": "偏移和独立采集误差并存",
+      "invariant": "共享钟域偏移，边界闭合",
+      "observable": "参考时间具有传播紧界",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/edges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/edges.py"
+        ],
+        "functions": [
+          "edge_set"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "6-anchor",
+      "task_type": "问题排查与诊断",
+      "capability_family": "采证决策",
+      "subject": "参考时间锚点",
+      "state": "独立分量无零点连边",
+      "invariant": "无法学习到的端点保留无界",
+      "observable": "工作台显示未锚定",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/intervals.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/intervals.py"
+        ],
+        "functions": [
+          "range_between"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "6-pair",
+      "task_type": "问题排查与诊断",
+      "capability_family": "时间语义与传播",
+      "subject": "严格先后",
+      "state": "两个同钟事件无绝对校时",
+      "invariant": "相对时差可有界且正负有方向",
+      "observable": "时差与严格先后同屏",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/analysis.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/analysis.py"
+        ],
+        "functions": [
+          "pair"
+        ]
+      },
+      "workflow_ids": [
+        "pair"
+      ]
+    },
+    {
+      "id": "6-path",
+      "task_type": "问题排查与诊断",
+      "capability_family": "时间语义与传播",
+      "subject": "边界来源",
+      "state": "多条路径给出同一端点约束",
+      "invariant": "紧界等于带来源路径之和",
+      "observable": "正反两个边界都可复核",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "relayrift/chronology/closure.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/closure.py"
+        ],
+        "functions": [
+          "path"
+        ]
+      },
+      "workflow_ids": [
+        "pair"
+      ]
+    },
+    {
+      "id": "6-conflict",
+      "task_type": "问题排查与诊断",
+      "capability_family": "恢复与冲突处置",
+      "subject": "矛盾证据",
+      "state": "全图有不可能同时成立的约束",
+      "invariant": "冲突环上权重和为负",
+      "observable": "矛盾环逐边追踪",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "relayrift/chronology/conflict.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/conflict.py"
+        ],
+        "functions": [
+          "negative_cycle"
+        ]
+      },
+      "workflow_ids": [
+        "conflict"
+      ]
+    },
+    {
+      "id": "6-window",
+      "task_type": "问题排查与诊断",
+      "capability_family": "影响界定",
+      "subject": "影响窗口",
+      "state": "事件范围触及半开边界",
+      "invariant": "结尾毫秒排除在外",
+      "observable": "逐事件三态及窗口边界",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/review/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/windows.py"
+        ],
+        "functions": [
+          "impact"
+        ]
+      },
+      "workflow_ids": [
+        "window"
+      ]
+    },
+    {
+      "id": "6-compare",
+      "task_type": "问题排查与诊断",
+      "capability_family": "多案证据比对",
+      "subject": "修订时差对照",
+      "state": "两次修订裁决差异",
+      "invariant": "两个时间范围各自在原约束中求得",
+      "observable": "判定变化与证据变化同时显示",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/compare.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/compare.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "6-claim",
+      "task_type": "问题排查与诊断",
+      "capability_family": "导出与冻结",
+      "subject": "结论选集",
+      "state": "交接只列指定事件对",
+      "invariant": "每对身份只收一次，允许未定",
+      "observable": "规范的事件对与时差",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/review/claims.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/claims.py"
+        ],
+        "functions": [
+          "claim_pairs"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "6-seal",
+      "task_type": "问题排查与诊断",
+      "capability_family": "导出与冻结",
+      "subject": "交接封存快照",
+      "state": "当前水位可继续推进",
+      "invariant": "封存钉住指定修订和说明",
+      "observable": "可按内容摘要重复封存",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "6-verify",
+      "task_type": "问题排查与诊断",
+      "capability_family": "导出与冻结",
+      "subject": "接班端复算",
+      "state": "文件已离开原卷数据库",
+      "invariant": "有效结论须来自原始证据重算",
+      "observable": "第二实例确认内容及裁决",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "verify"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "6-validate",
+      "task_type": "问题排查与诊断",
+      "capability_family": "材料登记与规范化",
+      "subject": "接收快照规范化",
+      "state": "交接件可带不合规事实及搁置项",
+      "invariant": "语义与原始导入同约束",
+      "observable": "拒绝不合约的快照",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/records/snapshot.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/snapshot.py"
+        ],
+        "functions": [
+          "checked_snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "7-sample",
+      "task_type": "部署运维",
+      "capability_family": "材料登记与规范化",
+      "subject": "样本目录",
+      "state": "按固定身份选择采集卷",
+      "invariant": "目录项绑定相应文件",
+      "observable": "同一样本可复载",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "relayrift/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/catalog.py"
+        ],
+        "functions": [
+          "demos"
+        ]
+      },
+      "workflow_ids": [
+        "sample"
+      ]
+    },
+    {
+      "id": "7-intake",
+      "task_type": "部署运维",
+      "capability_family": "材料登记与规范化",
+      "subject": "批内引用",
+      "state": "同时登记钟域与事件",
+      "invariant": "端点必须已经存在或在本批",
+      "observable": "完整首修订或原子拒绝",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "relayrift/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/intake.py"
+        ],
+        "functions": [
+          "check_references"
+        ]
+      },
+      "workflow_ids": [
+        "intake"
+      ]
+    },
+    {
+      "id": "7-append",
+      "task_type": "部署运维",
+      "capability_family": "并发与锁",
+      "subject": "当前修订",
+      "state": "多个采集者条件追加",
+      "invariant": "失效前置版本不能改事实",
+      "observable": "单个胜者与当前号",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "relayrift/records/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/revisions.py"
+        ],
+        "functions": [
+          "revise"
+        ]
+      },
+      "workflow_ids": [
+        "append"
+      ]
+    },
+    {
+      "id": "7-identity",
+      "task_type": "部署运维",
+      "capability_family": "材料登记与规范化",
+      "subject": "事件身份",
+      "state": "同标识事实重送",
+      "invariant": "一致重送不写入，异内容拒绝",
+      "observable": "归一后的唯一记录",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "relayrift/intake.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/intake.py"
+        ],
+        "functions": [
+          "merge"
+        ]
+      },
+      "workflow_ids": [
+        "append"
+      ]
+    },
+    {
+      "id": "7-held",
+      "task_type": "部署运维",
+      "capability_family": "恢复与冲突处置",
+      "subject": "链路参与",
+      "state": "按证据类型搁置",
+      "invariant": "只调整参与状态",
+      "observable": "现态退出计算且可恢复",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "relayrift/records/snapshot.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/snapshot.py"
+        ],
+        "functions": [
+          "with_hold"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "7-revision",
+      "task_type": "部署运维",
+      "capability_family": "版本化与审计",
+      "subject": "历史裁决依据",
+      "state": "当前修订已推进",
+      "invariant": "历史修订事实固定",
+      "observable": "历史矛盾在恢复后仍可查询",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "relayrift/records/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/revisions.py"
+        ],
+        "functions": [
+          "find"
+        ]
+      },
+      "workflow_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "7-clock",
+      "task_type": "部署运维",
+      "capability_family": "时间语义与传播",
+      "subject": "本地采集毫秒",
+      "state": "偏移和独立采集误差并存",
+      "invariant": "共享钟域偏移，边界闭合",
+      "observable": "参考时间具有传播紧界",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/edges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/edges.py"
+        ],
+        "functions": [
+          "edge_set"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "7-anchor",
+      "task_type": "部署运维",
+      "capability_family": "采证决策",
+      "subject": "参考时间锚点",
+      "state": "独立分量无零点连边",
+      "invariant": "无法学习到的端点保留无界",
+      "observable": "工作台显示未锚定",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/intervals.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/intervals.py"
+        ],
+        "functions": [
+          "range_between"
+        ]
+      },
+      "workflow_ids": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "7-pair",
+      "task_type": "部署运维",
+      "capability_family": "时间语义与传播",
+      "subject": "严格先后",
+      "state": "两个同钟事件无绝对校时",
+      "invariant": "相对时差可有界且正负有方向",
+      "observable": "时差与严格先后同屏",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "relayrift/chronology/analysis.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/analysis.py"
+        ],
+        "functions": [
+          "pair"
+        ]
+      },
+      "workflow_ids": [
+        "pair"
+      ]
+    },
+    {
+      "id": "7-conflict",
+      "task_type": "部署运维",
+      "capability_family": "恢复与冲突处置",
+      "subject": "矛盾证据",
+      "state": "全图有不可能同时成立的约束",
+      "invariant": "冲突环上权重和为负",
+      "observable": "矛盾环逐边追踪",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "relayrift/chronology/conflict.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/chronology/conflict.py"
+        ],
+        "functions": [
+          "negative_cycle"
+        ]
+      },
+      "workflow_ids": [
+        "conflict"
+      ]
+    },
+    {
+      "id": "7-window",
+      "task_type": "部署运维",
+      "capability_family": "影响界定",
+      "subject": "影响窗口",
+      "state": "事件范围触及半开边界",
+      "invariant": "结尾毫秒排除在外",
+      "observable": "逐事件三态及窗口边界",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/review/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/windows.py"
+        ],
+        "functions": [
+          "impact"
+        ]
+      },
+      "workflow_ids": [
+        "window"
+      ]
+    },
+    {
+      "id": "7-compare",
+      "task_type": "部署运维",
+      "capability_family": "多案证据比对",
+      "subject": "修订时差对照",
+      "state": "两次修订裁决差异",
+      "invariant": "两个时间范围各自在原约束中求得",
+      "observable": "判定变化与证据变化同时显示",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/compare.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/compare.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "7-seal",
+      "task_type": "部署运维",
+      "capability_family": "导出与冻结",
+      "subject": "交接封存快照",
+      "state": "当前水位可继续推进",
+      "invariant": "封存钉住指定修订和说明",
+      "observable": "可按内容摘要重复封存",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "7-download",
+      "task_type": "部署运维",
+      "capability_family": "导出与冻结",
+      "subject": "已封存材料",
+      "state": "交接件按摘要已经登记",
+      "invariant": "下载重现同一封存材料",
+      "observable": "旧材料有稳定下载地址",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "relayrift/records/packets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/packets.py"
+        ],
+        "functions": [
+          "retrieve"
+        ]
+      },
+      "workflow_ids": [
+        "download"
+      ]
+    },
+    {
+      "id": "7-verify",
+      "task_type": "部署运维",
+      "capability_family": "导出与冻结",
+      "subject": "接班端复算",
+      "state": "文件已离开原卷数据库",
+      "invariant": "有效结论须来自原始证据重算",
+      "observable": "第二实例确认内容及裁决",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "relayrift/review/handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/review/handoff.py"
+        ],
+        "functions": [
+          "verify"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "7-validate",
+      "task_type": "部署运维",
+      "capability_family": "材料登记与规范化",
+      "subject": "接收快照规范化",
+      "state": "交接件可带不合规事实及搁置项",
+      "invariant": "语义与原始导入同约束",
+      "observable": "拒绝不合约的快照",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "relayrift/records/snapshot.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "relayrift/records/snapshot.py"
+        ],
+        "functions": [
+          "checked_snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    }
+  ]
+}

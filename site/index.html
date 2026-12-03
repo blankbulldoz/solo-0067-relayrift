@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0eee7">
+  <title>时岔 · 事故时序工作台</title>
+  <link rel="stylesheet" href="/surface.css">
+  <link rel="stylesheet" href="/timeline.css">
+  <script type="module" src="/workspace.js"></script>
+</head>
+<body>
+  <header class="topline">
+    <div class="brand"><span class="mark" aria-hidden="true">╋</span><span>时岔</span></div>
+    <div class="top-caption">事故时序工作台</div>
+    <span class="local">本地工作区</span>
+  </header>
+  <main>
+    <div class="headline">
+      <div><p class="eyebrow">跨主机复盘</p><h1 id="folio-title">打开复盘卷</h1></div>
+      <button type="button" id="load-demo" class="quiet">载入演习样本</button>
+    </div>
+    <div class="workbar">
+      <label>复盘卷<select id="folio"></select></label>
+      <label>修订<select id="revision"></select></label>
+      <span id="case-summary" class="muted"></span>
+    </div>
+    <p id="notice" role="status" class="notice" hidden></p>
+    <section aria-labelledby="timeline-label" class="sheet">
+      <div class="section-head"><div><h2 id="timeline-label">参考时序</h2><p class="muted">时间相对于事故参考零点，单位为毫秒。</p></div><span id="timeline-status" class="status">待开启</span></div>
+      <div id="timeline" class="timeline"><p class="empty">选择复盘卷，或载入演习样本开始检查。</p></div>
+    </section>
+    <div class="review-grid">
+      <section aria-labelledby="pair-title" class="sheet">
+        <div class="section-head"><h2 id="pair-title">事件对照</h2><span class="muted">时差 = 右事件 − 左事件</span></div>
+        <form id="pair" class="inline"><label>左事件<select name="left" required></select></label><label>右事件<select name="right" required></select></label><button>核对时差</button></form>
+        <div id="pair-result" class="result" aria-live="polite"></div>
+      </section>
+      <section aria-labelledby="window-title" class="sheet">
+        <div class="section-head"><h2 id="window-title">影响窗口</h2><span class="muted">含起点，至终点前</span></div>
+        <form id="window" class="inline"><label>起点<input type="number" name="start" value="1000" required></label><label>终点<input type="number" name="end" value="1030" required></label><button>检查窗口</button></form>
+        <div id="window-result" class="result" aria-live="polite"></div>
+      </section>
+    </div>
+    <details class="sheet drawer" id="evidence-panel" open><summary>证据清单</summary><div id="evidence"></div></details>
+    <details class="sheet drawer"><summary>修订对照</summary>
+      <form id="compare" class="inline"><label>原修订<select name="old" required></select></label><label>对比修订<select name="new" required></select></label><button>对照所选事件</button></form>
+      <div id="compare-result" class="result" aria-live="polite"></div>
+    </details>
+    <details class="sheet drawer"><summary>登记事实</summary>
+      <form id="import" class="editor"><label>卷材料或新增事实<textarea name="source" rows="5" required placeholder="粘贴 JSON 材料"></textarea></label><div class="actions"><button name="action" value="new">导入新卷</button><button name="action" value="append" class="quiet">追加到当前修订</button></div></form>
+    </details>
+    <details class="sheet drawer"><summary>封存与交接验收</summary>
+      <form id="seal" class="editor"><label>交接说明<input name="memo" maxlength="600" required></label><button>封存所选事件</button></form>
+      <div id="handoffs" class="result"></div>
+      <form id="verify" class="editor"><label>离线交接件<input name="packet" type="file" accept=".json,application/json" required></label><button class="quiet">复算交接件</button></form>
+      <div id="verify-result" class="result" aria-live="polite"></div>
+    </details>
+  </main>
+  <dialog id="demos"><form method="dialog" class="demo-dialog"><h2>载入演习样本</h2><div id="demo-items"></div><button class="quiet">关闭</button></form></dialog>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "language": "Python",
+  "frontend": [
+    "HTML",
+    "CSS",
+    "JavaScript"
+  ],
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".js",
+    ".html",
+    ".css"
+  ],
+  "build_command": "python3 -m compileall -q relayrift",
+  "run_command": "python3 -m relayrift",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "sample",
+      "command": "python3 -m relayrift.inspection sample"
+    },
+    {
+      "workflow_id": "intake",
+      "command": "python3 -m relayrift.inspection intake"
+    },
+    {
+      "workflow_id": "append",
+      "command": "python3 -m relayrift.inspection append"
+    },
+    {
+      "workflow_id": "switch",
+      "command": "python3 -m relayrift.inspection switch"
+    },
+    {
+      "workflow_id": "timeline",
+      "command": "python3 -m relayrift.inspection timeline"
+    },
+    {
+      "workflow_id": "pair",
+      "command": "python3 -m relayrift.inspection pair"
+    },
+    {
+      "workflow_id": "conflict",
+      "command": "python3 -m relayrift.inspection conflict"
+    },
+    {
+      "workflow_id": "window",
+      "command": "python3 -m relayrift.inspection window"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "python3 -m relayrift.inspection compare"
+    },
+    {
+      "workflow_id": "seal",
+      "command": "python3 -m relayrift.inspection seal"
+    },
+    {
+      "workflow_id": "download",
+      "command": "python3 -m relayrift.inspection download"
+    },
+    {
+      "workflow_id": "replay",
+      "command": "python3 -m relayrift.inspection replay"
+    }
+  ]
+}
