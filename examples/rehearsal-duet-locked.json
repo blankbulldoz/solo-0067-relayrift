@@ -1,0 +1,41 @@
+{
+ "folio": {
+  "id": "relay-duet-locked",
+  "title": "双环共享束处置预演（必保受限）",
+  "facts": {
+   "clocks": [
+    {"id": "north", "label": "北域采集器"},
+    {"id": "south", "label": "南域采集器"},
+    {"id": "ops-a", "label": "作业甲采集器"},
+    {"id": "ops-b", "label": "作业乙采集器"},
+    {"id": "spare", "label": "备查采集器"}
+   ],
+   "events": [
+    {"id": "ping", "clock": "ops-a", "label": "作业甲探针发出", "local": 100, "error": 0, "source": "作业甲日志 / seq 12"},
+    {"id": "pong", "clock": "ops-b", "label": "作业乙探针回应", "local": 100, "error": 0, "source": "作业乙日志 / seq 33"},
+    {"id": "extra", "clock": "ops-a", "label": "作业甲补记事件", "local": 105, "error": 0, "source": "作业甲日志 / seq 15"}
+   ],
+   "calibrations": [
+    {"id": "shared-span", "left": "north", "right": "south", "low": 0, "high": 4, "source": "南北域共享校时回执"},
+    {"id": "local-tight", "left": "north", "right": "south", "low": 6, "high": 9, "source": "北域本地校时记录"},
+    {"id": "return-claim", "left": "south", "right": "north", "low": -10, "high": -7, "source": "南域回程校时主张"},
+    {"id": "spare-survey", "left": "ref", "right": "spare", "low": 0, "high": 4, "source": "备查钟域参考比对"}
+   ],
+   "links": [
+    {"id": "hop-estimate", "left": "ping", "right": "pong", "low": 0, "high": 4, "source": "链路往返估计，待复核"},
+    {"id": "hop-recount", "left": "ping", "right": "pong", "low": 6, "high": 9, "source": "链路重算结果，待复核"},
+    {"id": "hop-side", "left": "ping", "right": "extra", "low": 0, "high": 10, "source": "同域补记关联链路"}
+   ]
+  }
+ },
+ "plan": {
+  "bundles": [
+   {"id": "bs-shared", "cost": 5, "items": ["calibrations/shared-span", "calibrations/spare-survey"], "note": "共享校时束，含必保条目后整束不可停用"},
+   {"id": "bs-north", "cost": 3, "items": ["calibrations/local-tight"], "note": "北域本地处置，含必保条目"},
+   {"id": "bs-south", "cost": 3, "items": ["calibrations/return-claim"], "note": "南域本地处置"},
+   {"id": "hop-a", "cost": 4, "items": ["links/hop-estimate", "links/hop-side"], "note": "链路处置甲（整束两条）"},
+   {"id": "hop-b", "cost": 4, "items": ["links/hop-recount"], "note": "链路处置乙"}
+  ],
+  "keep": ["calibrations/shared-span", "calibrations/local-tight"]
+ }
+}

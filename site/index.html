@@ -47,6 +47,17 @@
       <form id="compare" class="inline"><label>原修订<select name="old" required></select></label><label>对比修订<select name="new" required></select></label><button>对照所选事件</button></form>
       <div id="compare-result" class="result" aria-live="polite"></div>
     </details>
+    <details class="sheet drawer" id="rehearsal-panel"><summary>处置预演</summary>
+      <div class="inline"><button type="button" id="rehearsal-demos" class="quiet">载入预演示例</button><span class="muted" id="rehearsal-scope">预演基于当前选择的修订，不改动卷。</span></div>
+      <form id="rehearsal" class="editor">
+        <label>处置计划（束、代价与必保约定）<textarea name="plan" rows="7" required placeholder='{"bundles":[{"id":"…","cost":3,"items":["calibrations/…"]}],"keep":[]}'></textarea></label>
+        <label>交接窗口（毫秒，上限 10000）<input name="budget" type="number" min="0" max="10000" value="10000" required></label>
+        <div class="actions"><button>开始预演</button><button type="button" id="rehearsal-verify" class="quiet" disabled>复核预演单</button><a id="rehearsal-download" class="quiet" hidden>下载预演单</a></div>
+      </form>
+      <div id="rehearsal-result" class="result" aria-live="polite"></div>
+      <form id="rehearsal-check" class="editor"><label>同事预演单<input name="ticket" type="file" accept=".json,application/json" required></label><button class="quiet">复核同事预演单</button></form>
+      <div id="rehearsal-verdict" class="result" aria-live="polite"></div>
+    </details>
     <details class="sheet drawer"><summary>登记事实</summary>
       <form id="import" class="editor"><label>卷材料或新增事实<textarea name="source" rows="5" required placeholder="粘贴 JSON 材料"></textarea></label><div class="actions"><button name="action" value="new">导入新卷</button><button name="action" value="append" class="quiet">追加到当前修订</button></div></form>
     </details>
@@ -58,5 +69,6 @@
     </details>
   </main>
   <dialog id="demos"><form method="dialog" class="demo-dialog"><h2>载入演习样本</h2><div id="demo-items"></div><button class="quiet">关闭</button></form></dialog>
+  <dialog id="rehearsal-demo-dialog"><form method="dialog" class="demo-dialog"><h2>载入预演示例</h2><div id="rehearsal-demo-items"></div><button class="quiet">关闭</button></form></dialog>
 </body>
 </html>

@@ -34,6 +34,8 @@ def read(database, parts, search):
         return {"status": "ready"}
     if parts == ["demos"]:
         return catalog.demos()
+    if parts == ["rehearsal-demos"]:
+        return catalog.rehearsal_demos()
     with database.connection() as db:
         if parts == ["folios"]:
             return folios.listing(db)

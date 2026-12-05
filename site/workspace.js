@@ -3,8 +3,9 @@ import {byId, node, options} from "./elements.js";
 import {drawTimeline} from "./plot.js";
 import {showEvidence} from "./evidence.js";
 import {showCompare, showHandoffs, showPair, showWindow} from "./results.js";
+import {showRehearsal, showVerdict} from "./rehearsal.js";
 
-const selection = {snapshot: null, reading: 0};
+const selection = {snapshot: null, reading: 0, ticket: null};
 const folio = byId("folio"), revision = byId("revision");
 const compareForm = byId("compare"), pairForm = byId("pair");
 const formField = (form, name) => form.elements.namedItem(name);
@@ -70,6 +71,11 @@ async function refresh(identity, number) {
     byId(id).querySelector("button").disabled = !ready;
   }
   for (const id of ["pair-result", "window-result", "compare-result"]) byId(id).replaceChildren();
+  selection.ticket = null;
+  for (const id of ["rehearsal-result", "rehearsal-verdict"]) byId(id).replaceChildren();
+  byId("rehearsal-verify").disabled = true;
+  byId("rehearsal-download").hidden = true;
+  byId("rehearsal-scope").textContent = `预演基于修订 ${snapshot.revision}（在上方切换修订），不改动卷。`;
   drawTimeline(report, snapshot.facts);
   showEvidence(snapshot, editable, runner(async (kind, id, hold, toggle) => {
     toggle.disabled = true;
@@ -147,6 +153,53 @@ onForm("verify", async form => {
   catch { throw new Error("交接件须为有效的 JSON 文件"); }
   const result = await api("verify", packet);
   region.textContent = `复算一致 · ${result.folio} / 修订 ${result.revision} · ${result.digest.slice(0, 12)}`;
+});
+
+byId("rehearsal-demos").addEventListener("click", runner(async () => {
+  const items = await api("rehearsal-demos"), dialog = byId("rehearsal-demo-dialog");
+  byId("rehearsal-demo-items").replaceChildren(...items.map(item => {
+    const button = node("button", item.label);
+    button.type = "button";
+    button.addEventListener("click", runner(async () => {
+      const loaded = await api(`rehearsal-demos/${item.id}`, {});
+      dialog.close();
+      formField(byId("rehearsal"), "plan").value = JSON.stringify(loaded.plan, null, 1);
+      await refresh(loaded.snapshot.folio);
+      note(`预演示例已载入 · ${loaded.snapshot.title}`);
+    }));
+    return button;
+  }));
+  dialog.showModal();
+}));
+
+onForm("rehearsal", async form => {
+  const snapshot = needSnapshot();
+  let plan;
+  try { plan = JSON.parse(form.get("plan")); }
+  catch { throw new Error("处置计划须为有效的 JSON"); }
+  const ticket = await api(`${path(snapshot)}/rehearse`, {
+    revision: snapshot.revision, plan, budget_ms: Number(form.get("budget")),
+  });
+  if (snapshot !== selection.snapshot) return;
+  selection.ticket = ticket;
+  showRehearsal(ticket);
+  byId("rehearsal-verify").disabled = false;
+  const download = byId("rehearsal-download");
+  download.hidden = false;
+  download.href = URL.createObjectURL(new Blob([JSON.stringify(ticket, null, 1)], {type: "application/json"}));
+  download.download = `预演单-${snapshot.folio}-r${snapshot.revision}.json`;
+});
+
+byId("rehearsal-verify").addEventListener("click", runner(async () => {
+  if (!selection.ticket) return;
+  showVerdict(await api("rehearsals/verify", selection.ticket));
+}));
+
+onForm("rehearsal-check", async form => {
+  let ticket;
+  try { ticket = JSON.parse(await form.get("ticket").text()); }
+  catch { throw new Error("预演单须为有效的 JSON 文件"); }
+  showVerdict(await api("rehearsals/verify", ticket));
 });
 
 runner(refresh)();

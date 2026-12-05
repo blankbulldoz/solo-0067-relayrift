@@ -9,8 +9,10 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from .catalog import intake
+from .chronology.analysis import Chronology
 from .encoding import digest, packed, read_json
 from .records.schema import Database
+from .review import rehearsal as rehearsal_mod
 from .web.server import listen
 
 
@@ -173,8 +175,86 @@ def replay(operator, directory):
         check(recipient.call("folios") == [], "验收流程改变接受端事故事实")
 
 
+def rehearsal(operator, directory):
+    check(len(operator.call("rehearsal-demos")) == 3, "预演示例目录缺失")
+    loaded = operator.call("rehearsal-demos/rehearsal-duet", {})
+    snapshot, plan = loaded["snapshot"], loaded["plan"]
+    check(snapshot["revision"] == 1 and not snapshot["held"], "预演示例未落在初始修订")
+    ticket = operator.call("folios/relay-duet/rehearse", {"revision": 1, "plan": plan, "budget_ms": 10000})
+    outcome = ticket["payload"]["outcome"]
+    check(ticket["digest"] == digest(ticket["payload"]), "预演单摘要与内容不符")
+    check(outcome["status"] == "optimal" and outcome["cost"] == 9, f"双环预演结论异常：{outcome['status']} {outcome['cost']}")
+    check(outcome["disable"] == ["bs-shared", "hop-a"], f"平手稳定选取异常：{outcome['disable']}")
+    check({row["bundle"] for row in outcome["sources"]} == {"bs-shared", "hop-a"}, "冲突来源未覆盖全部处置束")
+    verdict = operator.call("rehearsals/verify", ticket)
+    check(verdict["verdict"] == "confirmed" and verdict["consistent"] and verdict["optimal"], "同事复核未通过")
+    forged = {**ticket["payload"], "outcome": {**outcome, "cost": 5}}
+    cheap = operator.call("rehearsals/verify", {"digest": digest(forged), "payload": forged})
+    check(cheap["verdict"] == "rejected", "虚报低代价的预演单未被拒")
+    operator.call("rehearsals/verify", {"digest": digest(ticket["payload"]), "payload": {**ticket["payload"], "window_ms": 5}}, code=400)
+    operator.call("folios/relay-duet/rehearse", {"revision": 1, "plan": plan, "budget_ms": 10001}, code=400)
+    operator.call("folios/relay-duet/rehearse", {"revision": 9, "plan": plan}, code=404)
+    operator.call("folios/relay-duet/hold", {"expected": 1, "kind": "links", "id": "hop-recount", "hold": True})
+    held = operator.call("folios/relay-duet/rehearse", {"revision": 2, "plan": plan, "budget_ms": 10000})["payload"]["outcome"]
+    check(held["status"] == "optimal" and held["cost"] == 5 and held["disable"] == ["bs-shared"], "已有搁置未在预演中生效")
+    check(operator.call("folios/relay-duet")["revision"] == 2, "预演改动了卷的当前修订")
+    again = operator.call("folios/relay-duet/rehearse", {"revision": 1, "plan": plan, "budget_ms": 10000})
+    check(again["payload"]["outcome"]["cost"] == 9, "历史修订上的预演未保持明确基准")
+    with instance(directory / "duty-b.sqlite3") as colleague:
+        result = colleague.call("rehearsals/verify", ticket)
+        check(result["verdict"] == "confirmed" and result["revision"] == 1, "独立实例以同一修订复核未通过")
+        check(colleague.call("folios") == [], "复核流程在同事实例写入事故事实")
+
+
+def rehearsal_blocked(operator):
+    loaded = operator.call("rehearsal-demos/rehearsal-duet-locked", {})
+    ticket = operator.call("folios/relay-duet-locked/rehearse", {"revision": 1, "plan": loaded["plan"], "budget_ms": 10000})
+    outcome = ticket["payload"]["outcome"]
+    check(outcome["status"] == "infeasible" and outcome["cost"] is None and not outcome["disable"], "必保受限未判为确定无解")
+    blocked = {item["fact"] for cycle in outcome["blocking"] for item in cycle["items"] if item["must_keep"]}
+    check({"calibrations/shared-span", "calibrations/local-tight"} <= blocked, f"挡住签收的证据未标出：{blocked}")
+    check(operator.call("rehearsals/verify", ticket)["verdict"] == "confirmed", "无解结论复核未通过")
+
+
+def rehearsal_merged(operator):
+    loaded = operator.call("rehearsal-demos/rehearsal-merged", {})
+    plan = loaded["plan"]
+    ticket = operator.call("folios/rehearsal-merged/rehearse", {"revision": 1, "plan": plan, "budget_ms": 10000})
+    outcome = ticket["payload"]["outcome"]
+    check(outcome["status"] == "optimal" and outcome["cost"] == 131, f"合并卷预演结论异常：{outcome['status']} {outcome['cost']}")
+    chosen = set(outcome["disable"])
+    check(len(chosen) == 29 and "g24-share" not in chosen and {"g24-low", "g24-high"} <= chosen, "必保束被停用或必保组处置异常")
+    check({f"x-link-{number}" for number in range(1, 5)} <= chosen, "跨组冲突未被跨组束化解")
+    check(outcome["lower_bound"] == 131 and outcome["cost_proven"], "合并卷最优性未闭合")
+    check(operator.call("rehearsals/verify", ticket)["verdict"] == "confirmed", "合并卷复核未通过")
+    rushed = operator.call("folios/rehearsal-merged/rehearse", {"revision": 1, "plan": plan, "budget_ms": 0})
+    rushed_outcome = rushed["payload"]["outcome"]
+    check(rushed_outcome["status"] == "no_feasible_within_window" and rushed_outcome["cost"] is None, "窗口耗尽时未明确标出可行处置缺失")
+    check(operator.call("rehearsals/verify", rushed)["verdict"] == "open", "未闭合预演单被误签收")
+
+
+def rehearsal_window(operator):
+    loaded = operator.call("rehearsal-demos/rehearsal-merged", {})
+    snapshot = loaded["snapshot"]
+    calls = []
+
+    def fake_clock():
+        calls.append(1)
+        return 0.0 if len(calls) <= 2 else 20000.0
+
+    plan = rehearsal_mod.validate_plan(snapshot, loaded["plan"])
+    outcome = rehearsal_mod.run_rehearsal(snapshot, plan, 10000, fake_clock)
+    check(outcome["status"] == "feasible_unproven", f"窗口耗尽未给出可行处置：{outcome['status']}")
+    check(outcome["cost"] == 131 and outcome["lower_bound"] < 131, "可行处置或未闭合代价界缺失")
+    items = {item for entry in plan["bundles"] if entry["id"] in outcome["disable"] for item in entry["items"]}
+    trial = {**snapshot, "held": sorted(set(snapshot["held"]) | items)}
+    check(not Chronology(trial).cycle, "已核实的可行处置仍存在矛盾环")
+
+
 INSPECTIONS = {"sample":sample,"intake":intake_check,"append":append,"switch":switching,"timeline":timeline,
-               "pair":pair,"conflict":conflict,"window":window,"compare":compare,"seal":seal,"download":download,"replay":replay}
+               "pair":pair,"conflict":conflict,"window":window,"compare":compare,"seal":seal,"download":download,
+               "replay":replay,"rehearsal":rehearsal,"rehearsal-blocked":rehearsal_blocked,
+               "rehearsal-merged":rehearsal_merged,"rehearsal-window":rehearsal_window}
 
 
 def main():
@@ -186,8 +266,8 @@ def main():
         with TemporaryDirectory(prefix="relayrift-") as folder:
             directory = Path(folder)
             with instance(directory / "origin.sqlite3") as operator:
-                if name == "replay":
-                    replay(operator, directory)
+                if name in {"replay", "rehearsal"}:
+                    INSPECTIONS[name](operator, directory)
                 else:
                     INSPECTIONS[name](operator)
         print(f"{name} 通过")

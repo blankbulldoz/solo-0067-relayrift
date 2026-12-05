@@ -1,0 +1,1331 @@
+{
+ "folio": {
+  "id": "rehearsal-merged",
+  "title": "合并事故卷（二十四组重叠环）",
+  "facts": {
+   "clocks": [
+    {
+     "id": "c-01",
+     "label": "第 1 组采集钟域"
+    },
+    {
+     "id": "c-02",
+     "label": "第 2 组采集钟域"
+    },
+    {
+     "id": "c-03",
+     "label": "第 3 组采集钟域"
+    },
+    {
+     "id": "c-04",
+     "label": "第 4 组采集钟域"
+    },
+    {
+     "id": "c-05",
+     "label": "第 5 组采集钟域"
+    },
+    {
+     "id": "c-06",
+     "label": "第 6 组采集钟域"
+    },
+    {
+     "id": "c-07",
+     "label": "第 7 组采集钟域"
+    },
+    {
+     "id": "c-08",
+     "label": "第 8 组采集钟域"
+    },
+    {
+     "id": "c-09",
+     "label": "第 9 组采集钟域"
+    },
+    {
+     "id": "c-10",
+     "label": "第 10 组采集钟域"
+    },
+    {
+     "id": "c-11",
+     "label": "第 11 组采集钟域"
+    },
+    {
+     "id": "c-12",
+     "label": "第 12 组采集钟域"
+    },
+    {
+     "id": "c-13",
+     "label": "第 13 组采集钟域"
+    },
+    {
+     "id": "c-14",
+     "label": "第 14 组采集钟域"
+    },
+    {
+     "id": "c-15",
+     "label": "第 15 组采集钟域"
+    },
+    {
+     "id": "c-16",
+     "label": "第 16 组采集钟域"
+    },
+    {
+     "id": "c-17",
+     "label": "第 17 组采集钟域"
+    },
+    {
+     "id": "c-18",
+     "label": "第 18 组采集钟域"
+    },
+    {
+     "id": "c-19",
+     "label": "第 19 组采集钟域"
+    },
+    {
+     "id": "c-20",
+     "label": "第 20 组采集钟域"
+    },
+    {
+     "id": "c-21",
+     "label": "第 21 组采集钟域"
+    },
+    {
+     "id": "c-22",
+     "label": "第 22 组采集钟域"
+    },
+    {
+     "id": "c-23",
+     "label": "第 23 组采集钟域"
+    },
+    {
+     "id": "c-24",
+     "label": "第 24 组采集钟域"
+    }
+   ],
+   "calibrations": [
+    {
+     "id": "s-01",
+     "left": "ref",
+     "right": "c-01",
+     "low": 0,
+     "high": 4,
+     "source": "第 1 组共享校时回执"
+    },
+    {
+     "id": "a-01",
+     "left": "ref",
+     "right": "c-01",
+     "low": 6,
+     "high": 9,
+     "source": "第 1 组本地校时甲"
+    },
+    {
+     "id": "b-01",
+     "left": "c-01",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 1 组本地校时乙"
+    },
+    {
+     "id": "s-02",
+     "left": "ref",
+     "right": "c-02",
+     "low": 0,
+     "high": 4,
+     "source": "第 2 组共享校时回执"
+    },
+    {
+     "id": "a-02",
+     "left": "ref",
+     "right": "c-02",
+     "low": 6,
+     "high": 9,
+     "source": "第 2 组本地校时甲"
+    },
+    {
+     "id": "b-02",
+     "left": "c-02",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 2 组本地校时乙"
+    },
+    {
+     "id": "s-03",
+     "left": "ref",
+     "right": "c-03",
+     "low": 0,
+     "high": 4,
+     "source": "第 3 组共享校时回执"
+    },
+    {
+     "id": "a-03",
+     "left": "ref",
+     "right": "c-03",
+     "low": 6,
+     "high": 9,
+     "source": "第 3 组本地校时甲"
+    },
+    {
+     "id": "b-03",
+     "left": "c-03",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 3 组本地校时乙"
+    },
+    {
+     "id": "s-04",
+     "left": "ref",
+     "right": "c-04",
+     "low": 0,
+     "high": 4,
+     "source": "第 4 组共享校时回执"
+    },
+    {
+     "id": "a-04",
+     "left": "ref",
+     "right": "c-04",
+     "low": 6,
+     "high": 9,
+     "source": "第 4 组本地校时甲"
+    },
+    {
+     "id": "b-04",
+     "left": "c-04",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 4 组本地校时乙"
+    },
+    {
+     "id": "s-05",
+     "left": "ref",
+     "right": "c-05",
+     "low": 0,
+     "high": 4,
+     "source": "第 5 组共享校时回执"
+    },
+    {
+     "id": "a-05",
+     "left": "ref",
+     "right": "c-05",
+     "low": 6,
+     "high": 9,
+     "source": "第 5 组本地校时甲"
+    },
+    {
+     "id": "b-05",
+     "left": "c-05",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 5 组本地校时乙"
+    },
+    {
+     "id": "s-06",
+     "left": "ref",
+     "right": "c-06",
+     "low": 0,
+     "high": 4,
+     "source": "第 6 组共享校时回执"
+    },
+    {
+     "id": "a-06",
+     "left": "ref",
+     "right": "c-06",
+     "low": 6,
+     "high": 9,
+     "source": "第 6 组本地校时甲"
+    },
+    {
+     "id": "b-06",
+     "left": "c-06",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 6 组本地校时乙"
+    },
+    {
+     "id": "s-07",
+     "left": "ref",
+     "right": "c-07",
+     "low": 0,
+     "high": 4,
+     "source": "第 7 组共享校时回执"
+    },
+    {
+     "id": "a-07",
+     "left": "ref",
+     "right": "c-07",
+     "low": 6,
+     "high": 9,
+     "source": "第 7 组本地校时甲"
+    },
+    {
+     "id": "b-07",
+     "left": "c-07",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 7 组本地校时乙"
+    },
+    {
+     "id": "s-08",
+     "left": "ref",
+     "right": "c-08",
+     "low": 0,
+     "high": 4,
+     "source": "第 8 组共享校时回执"
+    },
+    {
+     "id": "a-08",
+     "left": "ref",
+     "right": "c-08",
+     "low": 6,
+     "high": 9,
+     "source": "第 8 组本地校时甲"
+    },
+    {
+     "id": "b-08",
+     "left": "c-08",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 8 组本地校时乙"
+    },
+    {
+     "id": "s-09",
+     "left": "ref",
+     "right": "c-09",
+     "low": 0,
+     "high": 4,
+     "source": "第 9 组共享校时回执"
+    },
+    {
+     "id": "a-09",
+     "left": "ref",
+     "right": "c-09",
+     "low": 6,
+     "high": 9,
+     "source": "第 9 组本地校时甲"
+    },
+    {
+     "id": "b-09",
+     "left": "c-09",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 9 组本地校时乙"
+    },
+    {
+     "id": "s-10",
+     "left": "ref",
+     "right": "c-10",
+     "low": 0,
+     "high": 4,
+     "source": "第 10 组共享校时回执"
+    },
+    {
+     "id": "a-10",
+     "left": "ref",
+     "right": "c-10",
+     "low": 6,
+     "high": 9,
+     "source": "第 10 组本地校时甲"
+    },
+    {
+     "id": "b-10",
+     "left": "c-10",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 10 组本地校时乙"
+    },
+    {
+     "id": "s-11",
+     "left": "ref",
+     "right": "c-11",
+     "low": 0,
+     "high": 4,
+     "source": "第 11 组共享校时回执"
+    },
+    {
+     "id": "a-11",
+     "left": "ref",
+     "right": "c-11",
+     "low": 6,
+     "high": 9,
+     "source": "第 11 组本地校时甲"
+    },
+    {
+     "id": "b-11",
+     "left": "c-11",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 11 组本地校时乙"
+    },
+    {
+     "id": "s-12",
+     "left": "ref",
+     "right": "c-12",
+     "low": 0,
+     "high": 4,
+     "source": "第 12 组共享校时回执"
+    },
+    {
+     "id": "a-12",
+     "left": "ref",
+     "right": "c-12",
+     "low": 6,
+     "high": 9,
+     "source": "第 12 组本地校时甲"
+    },
+    {
+     "id": "b-12",
+     "left": "c-12",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 12 组本地校时乙"
+    },
+    {
+     "id": "s-13",
+     "left": "ref",
+     "right": "c-13",
+     "low": 0,
+     "high": 4,
+     "source": "第 13 组共享校时回执"
+    },
+    {
+     "id": "a-13",
+     "left": "ref",
+     "right": "c-13",
+     "low": 6,
+     "high": 9,
+     "source": "第 13 组本地校时甲"
+    },
+    {
+     "id": "b-13",
+     "left": "c-13",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 13 组本地校时乙"
+    },
+    {
+     "id": "s-14",
+     "left": "ref",
+     "right": "c-14",
+     "low": 0,
+     "high": 4,
+     "source": "第 14 组共享校时回执"
+    },
+    {
+     "id": "a-14",
+     "left": "ref",
+     "right": "c-14",
+     "low": 6,
+     "high": 9,
+     "source": "第 14 组本地校时甲"
+    },
+    {
+     "id": "b-14",
+     "left": "c-14",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 14 组本地校时乙"
+    },
+    {
+     "id": "s-15",
+     "left": "ref",
+     "right": "c-15",
+     "low": 0,
+     "high": 4,
+     "source": "第 15 组共享校时回执"
+    },
+    {
+     "id": "a-15",
+     "left": "ref",
+     "right": "c-15",
+     "low": 6,
+     "high": 9,
+     "source": "第 15 组本地校时甲"
+    },
+    {
+     "id": "b-15",
+     "left": "c-15",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 15 组本地校时乙"
+    },
+    {
+     "id": "s-16",
+     "left": "ref",
+     "right": "c-16",
+     "low": 0,
+     "high": 4,
+     "source": "第 16 组共享校时回执"
+    },
+    {
+     "id": "a-16",
+     "left": "ref",
+     "right": "c-16",
+     "low": 6,
+     "high": 9,
+     "source": "第 16 组本地校时甲"
+    },
+    {
+     "id": "b-16",
+     "left": "c-16",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 16 组本地校时乙"
+    },
+    {
+     "id": "s-17",
+     "left": "ref",
+     "right": "c-17",
+     "low": 0,
+     "high": 4,
+     "source": "第 17 组共享校时回执"
+    },
+    {
+     "id": "a-17",
+     "left": "ref",
+     "right": "c-17",
+     "low": 6,
+     "high": 9,
+     "source": "第 17 组本地校时甲"
+    },
+    {
+     "id": "b-17",
+     "left": "c-17",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 17 组本地校时乙"
+    },
+    {
+     "id": "s-18",
+     "left": "ref",
+     "right": "c-18",
+     "low": 0,
+     "high": 4,
+     "source": "第 18 组共享校时回执"
+    },
+    {
+     "id": "a-18",
+     "left": "ref",
+     "right": "c-18",
+     "low": 6,
+     "high": 9,
+     "source": "第 18 组本地校时甲"
+    },
+    {
+     "id": "b-18",
+     "left": "c-18",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 18 组本地校时乙"
+    },
+    {
+     "id": "s-19",
+     "left": "ref",
+     "right": "c-19",
+     "low": 0,
+     "high": 4,
+     "source": "第 19 组共享校时回执"
+    },
+    {
+     "id": "a-19",
+     "left": "ref",
+     "right": "c-19",
+     "low": 6,
+     "high": 9,
+     "source": "第 19 组本地校时甲"
+    },
+    {
+     "id": "b-19",
+     "left": "c-19",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 19 组本地校时乙"
+    },
+    {
+     "id": "s-20",
+     "left": "ref",
+     "right": "c-20",
+     "low": 0,
+     "high": 4,
+     "source": "第 20 组共享校时回执"
+    },
+    {
+     "id": "a-20",
+     "left": "ref",
+     "right": "c-20",
+     "low": 6,
+     "high": 9,
+     "source": "第 20 组本地校时甲"
+    },
+    {
+     "id": "b-20",
+     "left": "c-20",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 20 组本地校时乙"
+    },
+    {
+     "id": "s-21",
+     "left": "ref",
+     "right": "c-21",
+     "low": 0,
+     "high": 4,
+     "source": "第 21 组共享校时回执"
+    },
+    {
+     "id": "a-21",
+     "left": "ref",
+     "right": "c-21",
+     "low": 6,
+     "high": 9,
+     "source": "第 21 组本地校时甲"
+    },
+    {
+     "id": "b-21",
+     "left": "c-21",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 21 组本地校时乙"
+    },
+    {
+     "id": "s-22",
+     "left": "ref",
+     "right": "c-22",
+     "low": 0,
+     "high": 4,
+     "source": "第 22 组共享校时回执"
+    },
+    {
+     "id": "a-22",
+     "left": "ref",
+     "right": "c-22",
+     "low": 6,
+     "high": 9,
+     "source": "第 22 组本地校时甲"
+    },
+    {
+     "id": "b-22",
+     "left": "c-22",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 22 组本地校时乙"
+    },
+    {
+     "id": "s-23",
+     "left": "ref",
+     "right": "c-23",
+     "low": 0,
+     "high": 4,
+     "source": "第 23 组共享校时回执"
+    },
+    {
+     "id": "a-23",
+     "left": "ref",
+     "right": "c-23",
+     "low": 6,
+     "high": 9,
+     "source": "第 23 组本地校时甲"
+    },
+    {
+     "id": "b-23",
+     "left": "c-23",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 23 组本地校时乙"
+    },
+    {
+     "id": "s-24",
+     "left": "ref",
+     "right": "c-24",
+     "low": 0,
+     "high": 4,
+     "source": "第 24 组共享校时回执"
+    },
+    {
+     "id": "a-24",
+     "left": "ref",
+     "right": "c-24",
+     "low": 6,
+     "high": 9,
+     "source": "第 24 组本地校时甲"
+    },
+    {
+     "id": "b-24",
+     "left": "c-24",
+     "right": "ref",
+     "low": -10,
+     "high": -7,
+     "source": "第 24 组本地校时乙"
+    },
+    {
+     "id": "x-1",
+     "left": "c-02",
+     "right": "c-01",
+     "low": -9,
+     "high": -5,
+     "source": "跨组比对回执 1（第 1、2 组之间）"
+    },
+    {
+     "id": "x-2",
+     "left": "c-04",
+     "right": "c-03",
+     "low": -9,
+     "high": -5,
+     "source": "跨组比对回执 2（第 3、4 组之间）"
+    },
+    {
+     "id": "x-3",
+     "left": "c-06",
+     "right": "c-05",
+     "low": -9,
+     "high": -5,
+     "source": "跨组比对回执 3（第 5、6 组之间）"
+    },
+    {
+     "id": "x-4",
+     "left": "c-08",
+     "right": "c-07",
+     "low": -9,
+     "high": -5,
+     "source": "跨组比对回执 4（第 7、8 组之间）"
+    }
+   ]
+  }
+ },
+ "plan": {
+  "bundles": [
+   {
+    "id": "g01-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-01"
+    ],
+    "note": "第 1 组共享校时束"
+   },
+   {
+    "id": "g01-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-01"
+    ],
+    "note": "第 1 组本地处置甲"
+   },
+   {
+    "id": "g01-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-01"
+    ],
+    "note": "第 1 组本地处置乙"
+   },
+   {
+    "id": "g02-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-02"
+    ],
+    "note": "第 2 组共享校时束"
+   },
+   {
+    "id": "g02-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-02"
+    ],
+    "note": "第 2 组本地处置甲"
+   },
+   {
+    "id": "g02-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-02"
+    ],
+    "note": "第 2 组本地处置乙"
+   },
+   {
+    "id": "g03-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-03"
+    ],
+    "note": "第 3 组共享校时束"
+   },
+   {
+    "id": "g03-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-03"
+    ],
+    "note": "第 3 组本地处置甲"
+   },
+   {
+    "id": "g03-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-03"
+    ],
+    "note": "第 3 组本地处置乙"
+   },
+   {
+    "id": "g04-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-04"
+    ],
+    "note": "第 4 组共享校时束"
+   },
+   {
+    "id": "g04-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-04"
+    ],
+    "note": "第 4 组本地处置甲"
+   },
+   {
+    "id": "g04-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-04"
+    ],
+    "note": "第 4 组本地处置乙"
+   },
+   {
+    "id": "g05-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-05"
+    ],
+    "note": "第 5 组共享校时束"
+   },
+   {
+    "id": "g05-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-05"
+    ],
+    "note": "第 5 组本地处置甲"
+   },
+   {
+    "id": "g05-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-05"
+    ],
+    "note": "第 5 组本地处置乙"
+   },
+   {
+    "id": "g06-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-06"
+    ],
+    "note": "第 6 组共享校时束"
+   },
+   {
+    "id": "g06-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-06"
+    ],
+    "note": "第 6 组本地处置甲"
+   },
+   {
+    "id": "g06-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-06"
+    ],
+    "note": "第 6 组本地处置乙"
+   },
+   {
+    "id": "g07-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-07"
+    ],
+    "note": "第 7 组共享校时束"
+   },
+   {
+    "id": "g07-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-07"
+    ],
+    "note": "第 7 组本地处置甲"
+   },
+   {
+    "id": "g07-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-07"
+    ],
+    "note": "第 7 组本地处置乙"
+   },
+   {
+    "id": "g08-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-08"
+    ],
+    "note": "第 8 组共享校时束"
+   },
+   {
+    "id": "g08-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-08"
+    ],
+    "note": "第 8 组本地处置甲"
+   },
+   {
+    "id": "g08-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-08"
+    ],
+    "note": "第 8 组本地处置乙"
+   },
+   {
+    "id": "g09-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-09"
+    ],
+    "note": "第 9 组共享校时束"
+   },
+   {
+    "id": "g09-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-09"
+    ],
+    "note": "第 9 组本地处置甲"
+   },
+   {
+    "id": "g09-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-09"
+    ],
+    "note": "第 9 组本地处置乙"
+   },
+   {
+    "id": "g10-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-10"
+    ],
+    "note": "第 10 组共享校时束"
+   },
+   {
+    "id": "g10-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-10"
+    ],
+    "note": "第 10 组本地处置甲"
+   },
+   {
+    "id": "g10-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-10"
+    ],
+    "note": "第 10 组本地处置乙"
+   },
+   {
+    "id": "g11-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-11"
+    ],
+    "note": "第 11 组共享校时束"
+   },
+   {
+    "id": "g11-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-11"
+    ],
+    "note": "第 11 组本地处置甲"
+   },
+   {
+    "id": "g11-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-11"
+    ],
+    "note": "第 11 组本地处置乙"
+   },
+   {
+    "id": "g12-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-12"
+    ],
+    "note": "第 12 组共享校时束"
+   },
+   {
+    "id": "g12-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-12"
+    ],
+    "note": "第 12 组本地处置甲"
+   },
+   {
+    "id": "g12-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-12"
+    ],
+    "note": "第 12 组本地处置乙"
+   },
+   {
+    "id": "g13-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-13"
+    ],
+    "note": "第 13 组共享校时束"
+   },
+   {
+    "id": "g13-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-13"
+    ],
+    "note": "第 13 组本地处置甲"
+   },
+   {
+    "id": "g13-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-13"
+    ],
+    "note": "第 13 组本地处置乙"
+   },
+   {
+    "id": "g14-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-14"
+    ],
+    "note": "第 14 组共享校时束"
+   },
+   {
+    "id": "g14-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-14"
+    ],
+    "note": "第 14 组本地处置甲"
+   },
+   {
+    "id": "g14-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-14"
+    ],
+    "note": "第 14 组本地处置乙"
+   },
+   {
+    "id": "g15-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-15"
+    ],
+    "note": "第 15 组共享校时束"
+   },
+   {
+    "id": "g15-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-15"
+    ],
+    "note": "第 15 组本地处置甲"
+   },
+   {
+    "id": "g15-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-15"
+    ],
+    "note": "第 15 组本地处置乙"
+   },
+   {
+    "id": "g16-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-16"
+    ],
+    "note": "第 16 组共享校时束"
+   },
+   {
+    "id": "g16-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-16"
+    ],
+    "note": "第 16 组本地处置甲"
+   },
+   {
+    "id": "g16-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-16"
+    ],
+    "note": "第 16 组本地处置乙"
+   },
+   {
+    "id": "g17-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-17"
+    ],
+    "note": "第 17 组共享校时束"
+   },
+   {
+    "id": "g17-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-17"
+    ],
+    "note": "第 17 组本地处置甲"
+   },
+   {
+    "id": "g17-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-17"
+    ],
+    "note": "第 17 组本地处置乙"
+   },
+   {
+    "id": "g18-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-18"
+    ],
+    "note": "第 18 组共享校时束"
+   },
+   {
+    "id": "g18-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-18"
+    ],
+    "note": "第 18 组本地处置甲"
+   },
+   {
+    "id": "g18-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-18"
+    ],
+    "note": "第 18 组本地处置乙"
+   },
+   {
+    "id": "g19-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-19"
+    ],
+    "note": "第 19 组共享校时束"
+   },
+   {
+    "id": "g19-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-19"
+    ],
+    "note": "第 19 组本地处置甲"
+   },
+   {
+    "id": "g19-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-19"
+    ],
+    "note": "第 19 组本地处置乙"
+   },
+   {
+    "id": "g20-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-20"
+    ],
+    "note": "第 20 组共享校时束"
+   },
+   {
+    "id": "g20-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-20"
+    ],
+    "note": "第 20 组本地处置甲"
+   },
+   {
+    "id": "g20-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-20"
+    ],
+    "note": "第 20 组本地处置乙"
+   },
+   {
+    "id": "g21-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-21"
+    ],
+    "note": "第 21 组共享校时束"
+   },
+   {
+    "id": "g21-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-21"
+    ],
+    "note": "第 21 组本地处置甲"
+   },
+   {
+    "id": "g21-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-21"
+    ],
+    "note": "第 21 组本地处置乙"
+   },
+   {
+    "id": "g22-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-22"
+    ],
+    "note": "第 22 组共享校时束"
+   },
+   {
+    "id": "g22-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-22"
+    ],
+    "note": "第 22 组本地处置甲"
+   },
+   {
+    "id": "g22-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-22"
+    ],
+    "note": "第 22 组本地处置乙"
+   },
+   {
+    "id": "g23-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-23"
+    ],
+    "note": "第 23 组共享校时束"
+   },
+   {
+    "id": "g23-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-23"
+    ],
+    "note": "第 23 组本地处置甲"
+   },
+   {
+    "id": "g23-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-23"
+    ],
+    "note": "第 23 组本地处置乙"
+   },
+   {
+    "id": "g24-share",
+    "cost": 5,
+    "items": [
+     "calibrations/s-24"
+    ],
+    "note": "第 24 组共享校时束（含必保条目，整束不可停用）"
+   },
+   {
+    "id": "g24-low",
+    "cost": 4,
+    "items": [
+     "calibrations/a-24"
+    ],
+    "note": "第 24 组本地处置甲"
+   },
+   {
+    "id": "g24-high",
+    "cost": 4,
+    "items": [
+     "calibrations/b-24"
+    ],
+    "note": "第 24 组本地处置乙"
+   },
+   {
+    "id": "x-link-1",
+    "cost": 2,
+    "items": [
+     "calibrations/x-1"
+    ],
+    "note": "跨组证据束 1"
+   },
+   {
+    "id": "x-link-2",
+    "cost": 2,
+    "items": [
+     "calibrations/x-2"
+    ],
+    "note": "跨组证据束 2"
+   },
+   {
+    "id": "x-link-3",
+    "cost": 2,
+    "items": [
+     "calibrations/x-3"
+    ],
+    "note": "跨组证据束 3"
+   },
+   {
+    "id": "x-link-4",
+    "cost": 2,
+    "items": [
+     "calibrations/x-4"
+    ],
+    "note": "跨组证据束 4"
+   }
+  ],
+  "keep": [
+   "calibrations/s-24"
+  ]
+ }
+}
