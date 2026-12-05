@@ -46,3 +46,28 @@ python3 -m relayrift.inspection all
 ```
 
 检查使用临时数据库、真实 HTTP 服务和随仓库提供的合成材料。可用 `python3 -m relayrift.inspection --help` 选择某项流程。自动化测试延后。
+
+## 语义核验（事故报告抽查）
+
+在工作流冒烟检查之外，`relayrift.semcheck` 提供与生产时序闭包完全独立、
+可反复运行的语义核验，入口与失败输出面向值班同事，详见
+[`docs/semcheck.md`](docs/semcheck.md)。
+
+```sh
+python3 -m relayrift.semcheck all          # 24 项：小规模穷举 + 长链变形 + 交接复算
+python3 -m relayrift.semcheck small        # 仅有限域整数穷举对照（含两类误判样本）
+python3 -m relayrift.semcheck long         # 仅长链材料的变形核验
+python3 -m relayrift.semcheck handoff      # 封存交接件并在干净实例原样复算
+python3 -m relayrift.semcheck replay --case <失败用例.json>   # 最小材料单独重放
+```
+
+要点：
+
+- 独立判定器（`relayrift/semcheck/oracle.py`）只用标准库，按连通分量导出
+  穷举域，未锚定分量不会被误判成无解；超出小规模边界的材料主动拒绝并转
+  变形核验（望远镜求和、平移不变性、冗余紧约束、长负环、窗口平移）。
+- 内置样本专门抓住两类误判：两个无绝对时间的同钟域事件仍有有限时差
+  （`sm01`），以及落在半开窗口终点的事件不能算入（`sm02`、`lg03`）。
+- 全部断言经真实 HTTP 接口复算；失败时落盘最小材料与可单独重放的用例。
+- `handoff` 档至少保存一份交接件到 `.relayrift/semcheck/`，并在独立
+  SQLite 库的干净实例上复算，篡改与畸形包返回 400，且不写入接收端事实。
