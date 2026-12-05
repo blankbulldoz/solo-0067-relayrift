@@ -6,6 +6,7 @@ from ..chronology.analysis import Chronology
 from ..errors import InputError, Missing
 from ..records import folios, packets, revisions
 from ..review.compare import compare
+from ..review.explanation import DEFAULT_BUDGET, MAX_BUDGET, explain
 from ..review.windows import impact
 from ..values import integer, token
 
@@ -47,10 +48,16 @@ def read(database, parts, search):
 
 
 def folio_view(db, identity, view, query):
-    if view == "compare":
+    if view in {"compare", "explain"}:
         old = revisions.find(db, identity, query_number(query, "old"))
         new = revisions.find(db, identity, query_number(query, "new"))
-        return compare(old, new, id_param(query, "left"), id_param(query, "right"))
+        left, right = id_param(query, "left"), id_param(query, "right")
+        if view == "compare":
+            return compare(old, new, left, right)
+        threshold = query_number(query, "threshold")
+        budget = query_number(query, "budget", optional=True)
+        budget = DEFAULT_BUDGET if budget is None else integer(budget, 1, MAX_BUDGET)
+        return explain(old, new, left, right, threshold, budget)
     if view == "handoffs":
         revisions.head(db, identity)
         return packets.list_for(db, identity)

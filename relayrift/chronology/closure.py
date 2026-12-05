@@ -10,6 +10,8 @@ class Closure:
         for i in range(count):
             distances[i][i] = 0
         for edge in edges:
+            if edge.weight is None:
+                continue
             self.outgoing[edge.start].append(edge)
             i, j = self.ids[edge.start], self.ids[edge.end]
             if distances[i][j] is None or edge.weight < distances[i][j]:

@@ -12,7 +12,9 @@ export function options(element, entries, selected) {
 }
 
 export function status(code) {
-  return ({equal:"同刻", before:"左事件在先", after:"右事件在先", open:"未定", inside:"可证在内", outside:"可证在外", conflict:"证据冲突", missing:"缺少事件"})[code] || code;
+  return ({equal:"同刻", before:"左事件在先", after:"右事件在先", open:"未定", inside:"可证在内", outside:"可证在外",
+    conflict:"证据冲突", missing:"缺少事件", proven:"已证实的变动组", partial:"尚未穷尽的替代解释",
+    unsolved:"尚未找到解释", none:"确实没有解释"})[code] || code;
 }
 
 export function bounds(result) {

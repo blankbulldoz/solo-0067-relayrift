@@ -150,6 +150,87 @@ def compare(operator):
     check(result["held"] == ["links/relay-claim"], "对照未定位证据状态变化")
 
 
+def threshold_folio():
+    return {
+        "id": "threshold-abc", "title": "阈值解释三事件",
+        "facts": {
+            "clocks": [{"id": "ca", "label": "A 采集器"}, {"id": "cb", "label": "B 采集器"},
+                       {"id": "cc", "label": "C 采集器"}],
+            "events": [
+                {"id": "ev-a", "clock": "ca", "label": "事件 A", "local": 0, "error": 0, "source": "目击 A"},
+                {"id": "ev-b", "clock": "cb", "label": "事件 B", "local": 0, "error": 0, "source": "目击 B"},
+                {"id": "ev-c", "clock": "cc", "label": "事件 C", "local": 0, "error": 0, "source": "目击 C"},
+            ],
+            "calibrations": [],
+            "links": [
+                {"id": "ba-cap", "left": "ev-a", "right": "ev-b", "low": None, "high": 6, "source": "旧证据 B−A ≤ 6"},
+                {"id": "cb-gap", "left": "ev-b", "right": "ev-c", "low": 5, "high": None, "source": "旧证据 C−B ≥ 5"},
+            ],
+        },
+    }
+
+
+def explain(operator):
+    operator.call("folios", threshold_folio())
+    append_route = "folios/threshold-abc/append"
+    additions = {"facts": {"links": [
+        {"id": "ba-raise", "left": "ev-a", "right": "ev-b", "low": 10, "high": None, "source": "新证据 B−A ≥ 10"},
+        {"id": "ca-raise", "left": "ev-a", "right": "ev-c", "low": 16, "high": None, "source": "新证据 C−A ≥ 16"},
+    ]}}
+    operator.call(append_route, {"expected": 1, **additions})
+    operator.call("folios/threshold-abc/hold",
+                  {"expected": 2, "kind": "links", "id": "ba-cap", "hold": True})
+    route = "folios/threshold-abc/explain"
+    result = operator.call(route, old=1, new=3, left="ev-a", right="ev-c", threshold=14, budget=64)
+    check(result["status"] == "proven" and result["exhausted"], "穷尽搜索未证实变动组")
+    check(result["baseline"]["lower"] is None, "旧修订 C−A 下界应为无界")
+    hits = {tuple(item["changes"]): item for item in result["explanations"]}
+    single = hits.get(("links/ca-raise",))
+    pair = hits.get(("links/ba-cap", "links/ba-raise"))
+    check(single is not None and single["size"] == 1 and single["lower"] == 16, "缺少单项替代解释")
+    check(pair is not None and pair["size"] == 2 and pair["lower"] == 15, "缺少包含两项变动的解释")
+    check(all(item["lower"] > 14 for item in result["explanations"]), "返回了未严格超过阈值的解释")
+    contradiction = next((row for row in result["conflicts"] if row["changes"] == ["links/ba-raise"]), None)
+    check(contradiction is not None and contradiction["total"] < 0, "未定位中间矛盾的负环")
+    check({edge["fact"] for edge in contradiction["cycle"]} == {"links/ba-raise", "links/ba-cap"},
+          "矛盾环缺少原始证据定位")
+    check(all("links/ba-raise" not in item["changes"] or len(item["changes"]) > 1
+              for item in result["explanations"]), "矛盾被当成了阈值证明")
+    capped = operator.call(route, old=1, new=3, left="ev-a", right="ev-c", threshold=14, budget=3)
+    check(capped["status"] == "partial" and not capped["exhausted"], "工作量上限未标记为尚未穷尽")
+    check(capped["used"] <= 3, "接口超出工作量上限")
+    hopeless = operator.call(route, old=1, new=3, left="ev-a", right="ev-c", threshold=20, budget=64)
+    check(hopeless["status"] == "none" and hopeless["exhausted"] and hopeless["explanations"] == [],
+          "穷尽无解时未明确返回没有解释")
+    head = operator.call("folios/threshold-abc")
+    check(head["revision"] == 3 and head["held"] == ["links/ba-cap"], "生成解释改写了复盘卷")
+    check(all(item.get("dangling") is None for item in result["conflicts"]), "矛盾结果混入悬空标记")
+    operator.call(route, old=1, new=9, left="ev-a", right="ev-c", threshold=14, code=404)
+    operator.call(route, old=1, new=3, left="ev-a", right="ev-a", threshold=14, code=400)
+    operator.call(route, old=1, new=3, left="ev-a", right="ev-c", threshold=14, budget=0, code=400)
+
+    # 新事件与引用它的链路必须一起应用，单加链路标记为端点悬空而非崩溃
+    operator.call("folios", {
+        "id": "dangling-case", "title": "悬空端点",
+        "facts": {
+            "clocks": [{"id": "d1", "label": "钟一"}, {"id": "d2", "label": "钟二"}],
+            "events": [{"id": "d-a", "clock": "d1", "label": "A", "local": 0, "error": 0, "source": "s"}],
+            "calibrations": [], "links": [],
+        },
+    })
+    operator.call("folios/dangling-case/append", {"expected": 1, "facts": {
+        "events": [{"id": "d-c", "clock": "d2", "label": "C", "local": 30, "error": 0, "source": "s"}],
+        "links": [{"id": "d-link", "left": "d-a", "right": "d-c", "low": 20, "high": None, "source": "跨钟域链路"}],
+    }})
+    dangling = operator.call("folios/dangling-case/explain", old=1, new=2,
+                             left="d-a", right="d-c", threshold=14, budget=64)
+    hit_keys = {tuple(item["changes"]) for item in dangling["explanations"]}
+    assert_key = ("events/d-c", "links/d-link")
+    check(assert_key in hit_keys, "缺少事件与链路同时应用的解释")
+    check(("links/d-link",) not in hit_keys, "悬空链路被当成了独立解释")
+    check(any(item["evidence"] == "links/d-link" for item in dangling["dangling"]), "未标记悬空端点组合")
+
+
 def seal(operator):
     first = operator.handoff()
     check(first == operator.handoff(), "封存重放产生了不同标识")
@@ -174,7 +255,8 @@ def replay(operator, directory):
 
 
 INSPECTIONS = {"sample":sample,"intake":intake_check,"append":append,"switch":switching,"timeline":timeline,
-               "pair":pair,"conflict":conflict,"window":window,"compare":compare,"seal":seal,"download":download,"replay":replay}
+               "pair":pair,"conflict":conflict,"window":window,"compare":compare,"explain":explain,
+               "seal":seal,"download":download,"replay":replay}
 
 
 def main():

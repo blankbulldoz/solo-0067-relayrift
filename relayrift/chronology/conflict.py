@@ -1,10 +1,11 @@
 def negative_cycle(nodes, edges):
     """Return a directed contradiction, including one in an unanchored component."""
+    active = [edge for edge in edges if edge.weight is not None]
     best = dict.fromkeys(nodes, 0)
     predecessor = {}
     for _ in nodes:
         changed = None
-        for edge in edges:
+        for edge in active:
             candidate = best[edge.start] + edge.weight
             if candidate < best[edge.end]:
                 best[edge.end] = candidate

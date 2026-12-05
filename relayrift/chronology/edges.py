@@ -23,7 +23,12 @@ class Edge:
 
 
 def interval(left, right, low, high, fact):
-    return Edge(left, right, high, fact), Edge(right, left, -low, fact)
+    edges = []
+    if high is not None:
+        edges.append(Edge(left, right, high, fact))
+    if low is not None:
+        edges.append(Edge(right, left, -low, fact))
+    return tuple(edges)
 
 
 def edge_set(snapshot):

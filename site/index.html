@@ -47,6 +47,19 @@
       <form id="compare" class="inline"><label>原修订<select name="old" required></select></label><label>对比修订<select name="new" required></select></label><button>对照所选事件</button></form>
       <div id="compare-result" class="result" aria-live="polite"></div>
     </details>
+    <details class="sheet drawer"><summary>阈值解释 · 哪些变动把下界推过阈值</summary>
+      <p class="result explain-note">从原修订出发，只应用对比修订中出现的变动；解释过程不写入复盘卷。</p>
+      <form id="explain" class="inline">
+        <label>原修订<select name="old" required></select></label>
+        <label>对比修订<select name="new" required></select></label>
+        <label>左事件<select name="left" required></select></label>
+        <label>右事件<select name="right" required></select></label>
+        <label>阈值<input type="number" name="threshold" value="14" required></label>
+        <label>工作量上限<input type="number" name="budget" value="64" min="1" max="4096" required></label>
+        <button>寻找包含极小变动组</button>
+      </form>
+      <div id="explain-result" class="result" aria-live="polite"></div>
+    </details>
     <details class="sheet drawer"><summary>登记事实</summary>
       <form id="import" class="editor"><label>卷材料或新增事实<textarea name="source" rows="5" required placeholder="粘贴 JSON 材料"></textarea></label><div class="actions"><button name="action" value="new">导入新卷</button><button name="action" value="append" class="quiet">追加到当前修订</button></div></form>
     </details>

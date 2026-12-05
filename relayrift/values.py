@@ -37,7 +37,10 @@ def sequence(value, limit):
 
 
 def paired_bounds(low, high):
-    low, high = integer(low), integer(high)
-    if low > high:
+    if low is not None:
+        low = integer(low)
+    if high is not None:
+        high = integer(high)
+    if low is not None and high is not None and low > high:
         raise InputError("区间下界不能大于上界")
     return low, high

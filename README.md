@@ -33,10 +33,13 @@ python3 -m relayrift
 | `GET /api/folios/{id}/pair` | `left,right`，可选 `revision`。范围定义为右事件时间减左事件时间。 |
 | `GET /api/folios/{id}/window` | `start,end`，可选 `revision`。窗口含起点、不含终点。 |
 | `GET /api/folios/{id}/compare` | `old,new,left,right`；展示两个指定修订的裁决和事实变化。 |
+| `GET /api/folios/{id}/explain` | `old,new,left,right,threshold`，可选 `budget`（默认 64，上限 4096）。从原修订出发只应用两个修订之间的变动子集，找出让全卷保持一致且该事件对时差下界**严格超过** `threshold` 的包含极小变动组；不写入复盘卷。 |
 | `GET /api/folios/{id}/handoffs`、`POST /api/folios/{id}/handoffs` | 列出交接件，或发送 `{revision,memo,pairs}` 封存。`pairs` 是两事件标识数组的数组。 |
 | `GET /api/handoffs/{digest}`、`POST /api/verify` | 下载交接 JSON，或将该 JSON 原样提交到独立实例复算。 |
 
-`facts` 可包含 `clocks`、`events`、`calibrations`、`links` 四种数组。钟域保存 `id,label`，事件保存 `id,clock,label,local,error,source`，区间证据保存 `id,left,right,low,high,source`。校时条目给出右钟域偏移减左钟域偏移的范围，允许引用 `ref`。链路条目给出右事件参考时间减左事件参考时间的范围。缺失边界以 JSON `null` 表示。更新入口比较 `expected`，过期返回 HTTP 409，数据校验失败返回 400，指定快照或产物不存在返回 404。
+`facts` 可包含 `clocks`、`events`、`calibrations`、`links` 四种数组。钟域保存 `id,label`，事件保存 `id,clock,label,local,error,source`，区间证据保存 `id,left,right,low,high,source`。校时条目给出右钟域偏移减左钟域偏移的范围，允许引用 `ref`。链路条目给出右事件参考时间减左事件参考时间的范围。缺失边界以 JSON `null` 表示，只有单边的区间只贡献一条差分边。更新入口比较 `expected`，过期返回 HTTP 409，数据校验失败返回 400，指定快照或产物不存在返回 404。
+
+`explain` 的 `status` 区分四种结论：`proven` 表示在工作量内穷尽搜索并证实了全部包含极小变动组；`partial` 表示已找到至少一组解释，但预算用完、替代解释尚未穷尽；`unsolved` 表示预算内尚未找到解释且搜索未完成；`none` 表示已穷尽全部组合，确实没有任何一致组合能把下界严格推过阈值。应用某组变动后若出现矛盾，返回负环上的原始证据用于定位，矛盾组合不会被当作阈值证明。整个解释过程只读取固定的两个修订，不产生新修订。
 
 ## 运行检查
 

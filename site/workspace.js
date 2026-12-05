@@ -2,11 +2,11 @@ import {api, query} from "./transport.js";
 import {byId, node, options} from "./elements.js";
 import {drawTimeline} from "./plot.js";
 import {showEvidence} from "./evidence.js";
-import {showCompare, showHandoffs, showPair, showWindow} from "./results.js";
+import {showCompare, showExplain, showHandoffs, showPair, showWindow} from "./results.js";
 
 const selection = {snapshot: null, reading: 0};
 const folio = byId("folio"), revision = byId("revision");
-const compareForm = byId("compare"), pairForm = byId("pair");
+const compareForm = byId("compare"), pairForm = byId("pair"), explainForm = byId("explain");
 const formField = (form, name) => form.elements.namedItem(name);
 const path = (snapshot = selection.snapshot) => `folios/${snapshot.folio}`;
 
@@ -58,18 +58,22 @@ async function refresh(identity, number) {
   options(revision, revisions, snapshot.revision);
   options(formField(compareForm,"old"), revisions, Math.max(1, snapshot.revision - 1));
   options(formField(compareForm,"new"), revisions, snapshot.revision);
+  options(formField(explainForm,"old"), revisions, Math.max(1, snapshot.revision - 1));
+  options(formField(explainForm,"new"), revisions, snapshot.revision);
   const rows = snapshot.facts.events.map(event => [event.id, event.label]);
   options(formField(pairForm,"left"), rows, snapshot.folio === "night-arc" ? "queue" : rows[0]?.[0]);
   options(formField(pairForm,"right"), rows, snapshot.folio === "night-arc" ? "degrade" : rows[1]?.[0]);
+  options(formField(explainForm,"left"), rows, rows[0]?.[0]);
+  options(formField(explainForm,"right"), rows, rows[1]?.[0]);
   const editable = snapshot.revision === active.head;
   byId("folio-title").textContent = snapshot.title;
   byId("case-summary").textContent = `${snapshot.facts.events.length} 条目击事件 · ${snapshot.held.length} 项证据已搁置${editable ? "" : " · 历史修订"}`;
   byId("import").querySelector('[value="append"]').disabled = !editable;
-  for (const id of ["compare", "pair", "window", "seal"]) {
+  for (const id of ["compare", "pair", "window", "seal", "explain"]) {
     const ready = id === "window" || rows.length >= 2;
     byId(id).querySelector("button").disabled = !ready;
   }
-  for (const id of ["pair-result", "window-result", "compare-result"]) byId(id).replaceChildren();
+  for (const id of ["pair-result", "window-result", "compare-result", "explain-result"]) byId(id).replaceChildren();
   drawTimeline(report, snapshot.facts);
   showEvidence(snapshot, editable, runner(async (kind, id, hold, toggle) => {
     toggle.disabled = true;
@@ -116,6 +120,10 @@ function onRead(id, view, params, render) {
 onRead("pair", "pair", currentPair, showPair);
 onRead("window", "window", form => Object.fromEntries(form), showWindow);
 onRead("compare", "compare", form => ({...Object.fromEntries(form), ...currentPair()}), showCompare);
+onRead("explain", "explain", form => {
+  const params = Object.fromEntries(form);
+  return {...params, threshold: Number(params.threshold), budget: Number(params.budget)};
+}, showExplain);
 onForm("import", async (form, submitter) => {
   let value;
   try { value = JSON.parse(form.get("source")); }
