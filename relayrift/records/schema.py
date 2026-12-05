@@ -12,6 +12,9 @@ CREATE TABLE IF NOT EXISTS handoffs (
     id TEXT PRIMARY KEY, folio TEXT NOT NULL, revision INTEGER NOT NULL, packet TEXT NOT NULL,
     FOREIGN KEY (folio, revision) REFERENCES revisions(folio, number)
 );
+CREATE TABLE IF NOT EXISTS cross_reviews (
+    id TEXT PRIMARY KEY, document TEXT NOT NULL, cursors TEXT NOT NULL DEFAULT '{}'
+);
 """
 
 

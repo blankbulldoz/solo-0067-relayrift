@@ -64,6 +64,10 @@
     {
       "workflow_id": "replay",
       "command": "python3 -m relayrift.inspection replay"
+    },
+    {
+      "workflow_id": "cross-review",
+      "command": "python3 -m relayrift.inspection cross-review"
     }
   ]
 }

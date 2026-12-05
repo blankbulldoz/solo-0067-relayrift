@@ -1,0 +1,79 @@
+{
+  "format": "relayrift-cross-review/1",
+  "id": "edge-recurrence",
+  "title": "边界场景复核（共用重试 / 可变钟域 / 缺回执）",
+  "roles": [
+    "entry",
+    "receipt",
+    "retry"
+  ],
+  "conditions": [
+    {
+      "id": "s1",
+      "left": "entry",
+      "right": "retry",
+      "low": 4,
+      "high": 6,
+      "note": "入口到重试 4–6ms"
+    },
+    {
+      "id": "s2",
+      "left": "retry",
+      "right": "receipt",
+      "low": 4,
+      "high": 6,
+      "note": "同一次重试到回执 4–6ms，必须共用同一重试"
+    }
+  ],
+  "folios": [
+    {
+      "folio": "edge-two-retry",
+      "revision": 1,
+      "label": "边界卷 · 两个重试不能同时满足两段",
+      "candidates": {
+        "entry": [
+          "entry-e"
+        ],
+        "receipt": [
+          "receipt-e"
+        ],
+        "retry": [
+          "retry-e5",
+          "retry-e15"
+        ]
+      }
+    },
+    {
+      "folio": "edge-variable-clock",
+      "revision": 1,
+      "label": "边界卷 · 单重试钟域偏移可变",
+      "candidates": {
+        "entry": [
+          "entry-v"
+        ],
+        "receipt": [
+          "receipt-v"
+        ],
+        "retry": [
+          "retry-v"
+        ]
+      }
+    },
+    {
+      "folio": "edge-missing-receipt",
+      "revision": 1,
+      "label": "边界卷 · 缺回执",
+      "candidates": {
+        "entry": [
+          "entry-m"
+        ],
+        "receipt": [
+          "receipt-missing"
+        ],
+        "retry": [
+          "retry-m"
+        ]
+      }
+    }
+  ]
+}

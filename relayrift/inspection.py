@@ -8,7 +8,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from .catalog import intake
+from .catalog import intake, load_cross_demo
 from .encoding import digest, packed, read_json
 from .records.schema import Database
 from .web.server import listen
@@ -173,8 +173,52 @@ def replay(operator, directory):
         check(recipient.call("folios") == [], "验收流程改变接受端事故事实")
 
 
+def cross_review(operator, directory):
+    """End-to-end cross-case review over the fixed edge and weekly folios."""
+    edge = operator.call("cross-demos/edge-cases", {})
+    check(edge["id"] == "edge-recurrence", "边界演习材料未登记")
+    run = operator.call("cross-reviews/edge-recurrence/run", {"time_budget": 10})
+    by_key = {row["key"]: row for row in run["results"]}
+    check(by_key["edge-two-retry@1"]["verdict"] == "excluded", "两个重试卷未被联合排除")
+    check(by_key["edge-variable-clock@1"]["verdict"] == "excluded", "可变钟域卷未被联合排除")
+    check(by_key["edge-missing-receipt@1"]["verdict"] == "insufficient", "缺回执卷未判材料不足")
+    # A tiny node cap forces an interruption; the cursor must let the run finish.
+    partial = operator.call("cross-reviews/edge-recurrence/run",
+                            {"time_budget": 10, "max_nodes": 1,
+                             "cursors": run["cursors"], "folio_key": "edge-two-retry@1"})
+    row = partial["results"][0]
+    check(row["status"] == "interrupted" and row["cursor"], "节点预算未触发可续查的中断")
+    resumed = operator.call("cross-reviews/edge-recurrence/run",
+                            {"time_budget": 10, "cursors": partial["cursors"],
+                             "folio_key": "edge-two-retry@1"})
+    check(resumed["results"][0]["status"] == "complete", "续查游标未能完成复核")
+    check(resumed["results"][0]["verdict"] == "excluded", "续查后的裁决改变")
+
+    weekly = operator.call("cross-demos/weekly-recurrence", {})
+    check(len(weekly["folios"]) == 3, "三份同规模交接卷未全部登记")
+    check(all(len(entry["candidates"]) == 8 and
+              all(len(events) == 6 for events in entry["candidates"].values())
+              for entry in weekly["folios"]), "交接卷角色或候选规模不符合约定")
+    report = operator.call("cross-reviews/weekly-recurrence/run", {"time_budget": 10})
+    verdicts = {row["folio"]: row["verdict"] for row in report["results"]}
+    check(verdicts == {"late-joint": "confirmed", "partial-closed": "excluded",
+                       "feasible-many": "possible"}, f"三份交接卷裁决异常：{verdicts}")
+    confirmed = next(row for row in report["results"] if row["folio"] == "late-joint")
+    check(len(confirmed["witnesses"]) == 1 and confirmed["witness_count_known"],
+          "复发已证实缺少唯一绑定依据")
+    check(all(choice.endswith("-c6") for choice in confirmed["witnesses"][0]["binding"].values()),
+          "唯一联合见证不是最晚候选")
+    packet = operator.call("cross-reviews/weekly-recurrence/packet")
+    check(packet["payload"]["review"]["id"] == "weekly-recurrence", "交接卷内容缺失")
+    with instance(directory / "cross-recipient.sqlite3") as recipient:
+        accepted = recipient.call("cross-verify", packet)
+        check(accepted["folios"] == 3 and accepted["roles"] == 8, "跨案交接卷验收结果异常")
+        recipient.call("cross-verify", {"digest": "x", "payload": packet["payload"]}, code=400)
+
+
 INSPECTIONS = {"sample":sample,"intake":intake_check,"append":append,"switch":switching,"timeline":timeline,
-               "pair":pair,"conflict":conflict,"window":window,"compare":compare,"seal":seal,"download":download,"replay":replay}
+               "pair":pair,"conflict":conflict,"window":window,"compare":compare,"seal":seal,"download":download,
+               "replay":replay,"cross-review":cross_review}
 
 
 def main():
@@ -188,6 +232,8 @@ def main():
             with instance(directory / "origin.sqlite3") as operator:
                 if name == "replay":
                     replay(operator, directory)
+                elif name == "cross-review":
+                    cross_review(operator, directory)
                 else:
                     INSPECTIONS[name](operator)
         print(f"{name} 通过")

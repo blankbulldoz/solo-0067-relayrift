@@ -3,6 +3,7 @@ import {byId, node, options} from "./elements.js";
 import {drawTimeline} from "./plot.js";
 import {showEvidence} from "./evidence.js";
 import {showCompare, showHandoffs, showPair, showWindow} from "./results.js";
+import {initCrossReview} from "./cross.js";
 
 const selection = {snapshot: null, reading: 0};
 const folio = byId("folio"), revision = byId("revision");
@@ -149,4 +150,5 @@ onForm("verify", async form => {
   region.textContent = `复算一致 · ${result.folio} / 修订 ${result.revision} · ${result.digest.slice(0, 12)}`;
 });
 
+initCrossReview().catch(error => note(error.message, true));
 runner(refresh)();

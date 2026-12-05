@@ -4,7 +4,7 @@ from urllib.parse import parse_qs
 from .. import catalog
 from ..chronology.analysis import Chronology
 from ..errors import InputError, Missing
-from ..records import folios, packets, revisions
+from ..records import crossviews, folios, packets, revisions
 from ..review.compare import compare
 from ..review.windows import impact
 from ..values import integer, token
@@ -34,9 +34,20 @@ def read(database, parts, search):
         return {"status": "ready"}
     if parts == ["demos"]:
         return catalog.demos()
+    if parts == ["cross-demos"]:
+        return catalog.cross_demos()
     with database.connection() as db:
         if parts == ["folios"]:
             return folios.listing(db)
+        if parts == ["cross-reviews"]:
+            return crossviews.listing(db)
+        if len(parts) == 3 and parts[0] == "cross-reviews":
+            review, cursors = crossviews.load(db, token(parts[1]))
+            if parts[2] == "packet":
+                return crossviews.packet(db, review["id"])
+            if parts[2] != "run":
+                raise Missing("没有对应的跨案复核入口")
+            return {"review": review, "cursors": cursors}
         if len(parts) == 2 and parts[0] == "handoffs":
             return packets.retrieve(db, parts[1])
         if len(parts) not in {2, 3} or parts[0] != "folios":

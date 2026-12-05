@@ -1,0 +1,41 @@
+{
+  "id": "edge-missing-receipt",
+  "title": "边界卷 · 缺回执",
+  "facts": {
+    "clocks": [
+      {
+        "id": "c0",
+        "label": "统一采集器"
+      }
+    ],
+    "calibrations": [
+      {
+        "id": "c0-anchor",
+        "left": "ref",
+        "right": "c0",
+        "low": 0,
+        "high": 0,
+        "source": "固定参考校时"
+      }
+    ],
+    "events": [
+      {
+        "id": "entry-m",
+        "clock": "c0",
+        "label": "入口",
+        "local": 0,
+        "error": 0,
+        "source": "seq 0"
+      },
+      {
+        "id": "retry-m",
+        "clock": "c0",
+        "label": "重试",
+        "local": 5,
+        "error": 0,
+        "source": "seq 5"
+      }
+    ],
+    "links": []
+  }
+}

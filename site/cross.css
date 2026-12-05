@@ -1,0 +1,27 @@
+.cross-body{padding:14px 19px 18px;display:grid;gap:12px}
+.cross-toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.cross-toolbar label{flex:1 1 220px}
+.demo-buttons{display:flex;gap:8px;flex-wrap:wrap}
+#cross-conditions .condition-list{margin:6px 0 0;padding-left:20px;font-size:13px;color:var(--muted)}
+.cross-results{display:grid;gap:12px}
+.folio-card{border:1px solid var(--line);border-left-width:5px;border-radius:9px;padding:13px 15px;background:#fffdf8}
+.folio-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.verdict-badge{font-size:12px;font-weight:760;border-radius:6px;padding:5px 10px;white-space:nowrap}
+.v-confirmed{border-left-color:#2f6b46}
+.v-confirmed .verdict-badge{background:#d8ecdd;color:#27523b}
+.v-possible{border-left-color:#9a7b2e}
+.v-possible .verdict-badge{background:#f3e8c8;color:#6f5a1d}
+.v-excluded{border-left-color:#9a4632}
+.v-excluded .verdict-badge{background:#f4dcd2;color:#7d3723}
+.v-insufficient{border-left-color:#6b6577}
+.v-insufficient .verdict-badge{background:#e9e6ee;color:#4a4356}
+.v-open{border-left-color:#8a7fa3}
+.v-open .verdict-badge{background:#ece6f5;color:#4a3a68}
+.basis-list{margin:9px 0;padding-left:20px;font-size:13px;line-height:1.55}
+.binding-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+.binding-table th,.binding-table td{border:1px solid var(--line);padding:6px 9px;text-align:left}
+.binding-table th{background:#f2eee6}
+.cycle-wrap{margin-top:8px;display:grid;gap:6px}
+.cycle-wrap ol{margin:6px 0 0;padding-left:20px;font-size:12.5px;color:var(--muted)}
+.small{font-size:12px}
+.resume-btn{margin-top:9px}

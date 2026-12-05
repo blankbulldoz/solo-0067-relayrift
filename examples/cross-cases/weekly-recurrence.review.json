@@ -1,0 +1,305 @@
+{
+  "format": "relayrift-cross-review/1",
+  "id": "weekly-recurrence",
+  "title": "本周第二次抖动 × 上周时序跨案复核",
+  "memo": "值班交接：核对本周第二次抖动与上周是否同一种时序。各卷参考零点独立，不对齐。",
+  "roles": [
+    "entry",
+    "receipt",
+    "retry-a",
+    "retry-b",
+    "anchor",
+    "probe",
+    "flank",
+    "sweep"
+  ],
+  "conditions": [
+    {
+      "id": "c-entry-retrya",
+      "left": "entry",
+      "right": "retry-a",
+      "low": 5,
+      "high": 5,
+      "note": "入口→重试甲 恰 5ms（跨钟域 edge→nodea）"
+    },
+    {
+      "id": "c-retrya-receipt",
+      "left": "retry-a",
+      "right": "receipt",
+      "low": 5,
+      "high": 5,
+      "note": "同一次重试甲→回执 恰 5ms（跨钟域 nodea→echo，共用重试甲）"
+    },
+    {
+      "id": "c-retrya-retryb",
+      "left": "retry-a",
+      "right": "retry-b",
+      "low": 7,
+      "high": 7,
+      "note": "重试甲→重试乙 恰 7ms（nodea 内，共用重试甲）"
+    },
+    {
+      "id": "c-retrya-anchor",
+      "left": "retry-a",
+      "right": "anchor",
+      "low": 10,
+      "high": 10,
+      "note": "重试甲→锚点 恰 10ms（跨钟域 nodea→nodeb，共用重试甲）"
+    },
+    {
+      "id": "c-anchor-probe",
+      "left": "anchor",
+      "right": "probe",
+      "low": 15,
+      "high": 15,
+      "note": "锚点→探针 恰 15ms（跨钟域 nodeb→watch）"
+    },
+    {
+      "id": "c-probe-flank",
+      "left": "probe",
+      "right": "flank",
+      "low": 3,
+      "high": 3,
+      "note": "探针→侧翼 恰 3ms（watch 内）"
+    },
+    {
+      "id": "c-flank-sweep",
+      "left": "flank",
+      "right": "sweep",
+      "low": 7,
+      "high": 7,
+      "note": "侧翼→巡扫 恰 7ms（watch 内）"
+    },
+    {
+      "id": "c-entry-receipt",
+      "left": "entry",
+      "right": "receipt",
+      "low": 9,
+      "high": 11,
+      "note": "入口→回执 9–11ms（跨钟域 edge→echo，宽松校验条件）"
+    },
+    {
+      "id": "c-entry-anchor",
+      "left": "entry",
+      "right": "anchor",
+      "low": 14,
+      "high": 16,
+      "note": "入口→锚点 14–16ms（跨钟域 edge→nodeb，宽松校验条件）"
+    }
+  ],
+  "folios": [
+    {
+      "folio": "late-joint",
+      "revision": 1,
+      "label": "跨案卷甲 · 很晚才出现联合见证",
+      "candidates": {
+        "entry": [
+          "entry-c1",
+          "entry-c2",
+          "entry-c3",
+          "entry-c4",
+          "entry-c5",
+          "entry-c6"
+        ],
+        "receipt": [
+          "receipt-c1",
+          "receipt-c2",
+          "receipt-c3",
+          "receipt-c4",
+          "receipt-c5",
+          "receipt-c6"
+        ],
+        "retry-a": [
+          "retry-a-c1",
+          "retry-a-c2",
+          "retry-a-c3",
+          "retry-a-c4",
+          "retry-a-c5",
+          "retry-a-c6"
+        ],
+        "retry-b": [
+          "retry-b-c1",
+          "retry-b-c2",
+          "retry-b-c3",
+          "retry-b-c4",
+          "retry-b-c5",
+          "retry-b-c6"
+        ],
+        "anchor": [
+          "anchor-c1",
+          "anchor-c2",
+          "anchor-c3",
+          "anchor-c4",
+          "anchor-c5",
+          "anchor-c6"
+        ],
+        "probe": [
+          "probe-c1",
+          "probe-c2",
+          "probe-c3",
+          "probe-c4",
+          "probe-c5",
+          "probe-c6"
+        ],
+        "flank": [
+          "flank-c1",
+          "flank-c2",
+          "flank-c3",
+          "flank-c4",
+          "flank-c5",
+          "flank-c6"
+        ],
+        "sweep": [
+          "sweep-c1",
+          "sweep-c2",
+          "sweep-c3",
+          "sweep-c4",
+          "sweep-c5",
+          "sweep-c6"
+        ]
+      }
+    },
+    {
+      "folio": "partial-closed",
+      "revision": 1,
+      "label": "跨案卷乙 · 局部对得上却被闭环排除",
+      "candidates": {
+        "entry": [
+          "entry-c1",
+          "entry-c2",
+          "entry-c3",
+          "entry-c4",
+          "entry-c5",
+          "entry-c6"
+        ],
+        "receipt": [
+          "receipt-c1",
+          "receipt-c2",
+          "receipt-c3",
+          "receipt-c4",
+          "receipt-c5",
+          "receipt-c6"
+        ],
+        "retry-a": [
+          "retry-a-c1",
+          "retry-a-c2",
+          "retry-a-c3",
+          "retry-a-c4",
+          "retry-a-c5",
+          "retry-a-c6"
+        ],
+        "retry-b": [
+          "retry-b-c1",
+          "retry-b-c2",
+          "retry-b-c3",
+          "retry-b-c4",
+          "retry-b-c5",
+          "retry-b-c6"
+        ],
+        "anchor": [
+          "anchor-c1",
+          "anchor-c2",
+          "anchor-c3",
+          "anchor-c4",
+          "anchor-c5",
+          "anchor-c6"
+        ],
+        "probe": [
+          "probe-c1",
+          "probe-c2",
+          "probe-c3",
+          "probe-c4",
+          "probe-c5",
+          "probe-c6"
+        ],
+        "flank": [
+          "flank-c1",
+          "flank-c2",
+          "flank-c3",
+          "flank-c4",
+          "flank-c5",
+          "flank-c6"
+        ],
+        "sweep": [
+          "sweep-c1",
+          "sweep-c2",
+          "sweep-c3",
+          "sweep-c4",
+          "sweep-c5",
+          "sweep-c6"
+        ]
+      }
+    },
+    {
+      "folio": "feasible-many",
+      "revision": 1,
+      "label": "跨案卷丙 · 绑定可行但无固定绑定覆盖全部排布",
+      "candidates": {
+        "entry": [
+          "entry-c1",
+          "entry-c2",
+          "entry-c3",
+          "entry-c4",
+          "entry-c5",
+          "entry-c6"
+        ],
+        "receipt": [
+          "receipt-c1",
+          "receipt-c2",
+          "receipt-c3",
+          "receipt-c4",
+          "receipt-c5",
+          "receipt-c6"
+        ],
+        "retry-a": [
+          "retry-a-c1",
+          "retry-a-c2",
+          "retry-a-c3",
+          "retry-a-c4",
+          "retry-a-c5",
+          "retry-a-c6"
+        ],
+        "retry-b": [
+          "retry-b-c1",
+          "retry-b-c2",
+          "retry-b-c3",
+          "retry-b-c4",
+          "retry-b-c5",
+          "retry-b-c6"
+        ],
+        "anchor": [
+          "anchor-c1",
+          "anchor-c2",
+          "anchor-c3",
+          "anchor-c4",
+          "anchor-c5",
+          "anchor-c6"
+        ],
+        "probe": [
+          "probe-c1",
+          "probe-c2",
+          "probe-c3",
+          "probe-c4",
+          "probe-c5",
+          "probe-c6"
+        ],
+        "flank": [
+          "flank-c1",
+          "flank-c2",
+          "flank-c3",
+          "flank-c4",
+          "flank-c5",
+          "flank-c6"
+        ],
+        "sweep": [
+          "sweep-c1",
+          "sweep-c2",
+          "sweep-c3",
+          "sweep-c4",
+          "sweep-c5",
+          "sweep-c6"
+        ]
+      }
+    }
+  ]
+}

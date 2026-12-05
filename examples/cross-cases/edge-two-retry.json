@@ -1,0 +1,57 @@
+{
+  "id": "edge-two-retry",
+  "title": "边界卷 · 两个重试不能同时满足两段",
+  "facts": {
+    "clocks": [
+      {
+        "id": "c0",
+        "label": "统一采集器"
+      }
+    ],
+    "calibrations": [
+      {
+        "id": "c0-anchor",
+        "left": "ref",
+        "right": "c0",
+        "low": 0,
+        "high": 0,
+        "source": "固定参考校时"
+      }
+    ],
+    "events": [
+      {
+        "id": "entry-e",
+        "clock": "c0",
+        "label": "入口",
+        "local": 0,
+        "error": 0,
+        "source": "seq 0"
+      },
+      {
+        "id": "receipt-e",
+        "clock": "c0",
+        "label": "回执",
+        "local": 20,
+        "error": 0,
+        "source": "seq 20"
+      },
+      {
+        "id": "retry-e5",
+        "clock": "c0",
+        "label": "重试 5ms",
+        "local": 5,
+        "error": 0,
+        "source": "seq 5"
+      },
+      {
+        "id": "retry-e15",
+        "clock": "c0",
+        "label": "重试 15ms",
+        "local": 15,
+        "error": 0,
+        "source": "seq 15"
+      }
+    ],
+    "links": []
+  }
+}

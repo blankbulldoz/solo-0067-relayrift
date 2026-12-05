@@ -7,6 +7,7 @@
   <title>时岔 · 事故时序工作台</title>
   <link rel="stylesheet" href="/surface.css">
   <link rel="stylesheet" href="/timeline.css">
+  <link rel="stylesheet" href="/cross.css">
   <script type="module" src="/workspace.js"></script>
 </head>
 <body>
@@ -43,6 +44,31 @@
       </section>
     </div>
     <details class="sheet drawer" id="evidence-panel" open><summary>证据清单</summary><div id="evidence"></div></details>
+    <details class="sheet drawer" id="cross-panel">
+      <summary>跨案复核（本周第二次抖动 × 上周时序）</summary>
+      <div class="cross-body">
+        <p class="muted">指定若干卷的固定修订、每卷候选事件对应的角色，以及同一套角色间时差条件。各卷参考零点独立，不对齐；只有同一组角色绑定同时满足全部条件才报“可能复发”。</p>
+        <div class="cross-toolbar">
+          <label>复核文档<select id="cross-select"></select></label>
+          <div id="cross-demos" class="demo-buttons"></div>
+          <button type="button" id="cross-run" class="quiet">开始跨案复核（每卷 10 秒预算）</button>
+          <button type="button" id="cross-packet" class="quiet">下载交接卷</button>
+        </div>
+        <h3 id="cross-title">尚未打开复核文档</h3>
+        <p id="cross-meta" class="muted"></p>
+        <div id="cross-conditions"></div>
+        <p id="cross-notice" role="status" class="notice" hidden></p>
+        <div id="cross-results" class="cross-results"></div>
+        <form id="cross-import" class="editor">
+          <label>导入复核文档 JSON<input name="doc" type="file" accept=".json,application/json" required></label>
+          <button class="quiet">导入</button>
+        </form>
+        <form id="cross-verify" class="editor">
+          <label>验收跨案交接卷 JSON<input name="packet" type="file" accept=".json,application/json" required></label>
+          <button class="quiet">校验摘要</button>
+        </form>
+      </div>
+    </details>
     <details class="sheet drawer"><summary>修订对照</summary>
       <form id="compare" class="inline"><label>原修订<select name="old" required></select></label><label>对比修订<select name="new" required></select></label><button>对照所选事件</button></form>
       <div id="compare-result" class="result" aria-live="polite"></div>

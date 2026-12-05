@@ -10,7 +10,7 @@ TYPES = {"html": "text/html", "js": "text/javascript", "css": "text/css"}
 def asset(path):
     if path == "/":
         path = "/index.html"
-    if not re.fullmatch(r"/[a-z][a-z-]*(?:\.(?:html|js|css))", path):
+    if not re.fullmatch(r"/[a-z][a-z0-9-]*(?:\.[a-z]+)?", path):
         raise Missing("页面资源不存在")
     file = ROOT / path[1:]
     if not file.is_file():

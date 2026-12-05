@@ -1,0 +1,786 @@
+{
+  "id": "partial-closed",
+  "title": "跨案卷乙 · 局部对得上却被闭环排除",
+  "facts": {
+    "clocks": [
+      {
+        "id": "edge",
+        "label": "入口采集器"
+      },
+      {
+        "id": "nodea",
+        "label": "重试节点甲"
+      },
+      {
+        "id": "nodeb",
+        "label": "锚点节点"
+      },
+      {
+        "id": "echo",
+        "label": "回执节点"
+      },
+      {
+        "id": "watch",
+        "label": "隔离观测器"
+      }
+    ],
+    "events": [
+      {
+        "id": "entry-c1",
+        "clock": "edge",
+        "label": "入口候选 1",
+        "local": -4,
+        "error": 0,
+        "source": "entry 采集记录 / 固定修订候选 1"
+      },
+      {
+        "id": "entry-c2",
+        "clock": "edge",
+        "label": "入口候选 2",
+        "local": -2,
+        "error": 0,
+        "source": "entry 采集记录 / 固定修订候选 2"
+      },
+      {
+        "id": "entry-c3",
+        "clock": "edge",
+        "label": "入口候选 3",
+        "local": 0,
+        "error": 0,
+        "source": "entry 采集记录 / 固定修订候选 3"
+      },
+      {
+        "id": "entry-c4",
+        "clock": "edge",
+        "label": "入口候选 4",
+        "local": 2,
+        "error": 0,
+        "source": "entry 采集记录 / 固定修订候选 4"
+      },
+      {
+        "id": "entry-c5",
+        "clock": "edge",
+        "label": "入口候选 5",
+        "local": 4,
+        "error": 0,
+        "source": "entry 采集记录 / 固定修订候选 5"
+      },
+      {
+        "id": "entry-c6",
+        "clock": "edge",
+        "label": "入口候选 6",
+        "local": 6,
+        "error": 0,
+        "source": "entry 采集记录 / 固定修订候选 6"
+      },
+      {
+        "id": "receipt-c1",
+        "clock": "echo",
+        "label": "回执候选 1",
+        "local": -25,
+        "error": 0,
+        "source": "receipt 采集记录 / 固定修订候选 1"
+      },
+      {
+        "id": "receipt-c2",
+        "clock": "echo",
+        "label": "回执候选 2",
+        "local": -23,
+        "error": 0,
+        "source": "receipt 采集记录 / 固定修订候选 2"
+      },
+      {
+        "id": "receipt-c3",
+        "clock": "echo",
+        "label": "回执候选 3",
+        "local": -21,
+        "error": 0,
+        "source": "receipt 采集记录 / 固定修订候选 3"
+      },
+      {
+        "id": "receipt-c4",
+        "clock": "echo",
+        "label": "回执候选 4",
+        "local": -19,
+        "error": 0,
+        "source": "receipt 采集记录 / 固定修订候选 4"
+      },
+      {
+        "id": "receipt-c5",
+        "clock": "echo",
+        "label": "回执候选 5",
+        "local": -17,
+        "error": 0,
+        "source": "receipt 采集记录 / 固定修订候选 5"
+      },
+      {
+        "id": "receipt-c6",
+        "clock": "echo",
+        "label": "回执候选 6",
+        "local": -15,
+        "error": 0,
+        "source": "receipt 采集记录 / 固定修订候选 6"
+      },
+      {
+        "id": "retry-a-c1",
+        "clock": "nodea",
+        "label": "重试甲候选 1",
+        "local": -31,
+        "error": 0,
+        "source": "retry-a 采集记录 / 固定修订候选 1"
+      },
+      {
+        "id": "retry-a-c2",
+        "clock": "nodea",
+        "label": "重试甲候选 2",
+        "local": -29,
+        "error": 0,
+        "source": "retry-a 采集记录 / 固定修订候选 2"
+      },
+      {
+        "id": "retry-a-c3",
+        "clock": "nodea",
+        "label": "重试甲候选 3",
+        "local": -27,
+        "error": 0,
+        "source": "retry-a 采集记录 / 固定修订候选 3"
+      },
+      {
+        "id": "retry-a-c4",
+        "clock": "nodea",
+        "label": "重试甲候选 4",
+        "local": -25,
+        "error": 0,
+        "source": "retry-a 采集记录 / 固定修订候选 4"
+      },
+      {
+        "id": "retry-a-c5",
+        "clock": "nodea",
+        "label": "重试甲候选 5",
+        "local": -23,
+        "error": 0,
+        "source": "retry-a 采集记录 / 固定修订候选 5"
+      },
+      {
+        "id": "retry-a-c6",
+        "clock": "nodea",
+        "label": "重试甲候选 6",
+        "local": -21,
+        "error": 0,
+        "source": "retry-a 采集记录 / 固定修订候选 6"
+      },
+      {
+        "id": "retry-b-c1",
+        "clock": "nodea",
+        "label": "重试乙候选 1",
+        "local": -24,
+        "error": 0,
+        "source": "retry-b 采集记录 / 固定修订候选 1"
+      },
+      {
+        "id": "retry-b-c2",
+        "clock": "nodea",
+        "label": "重试乙候选 2",
+        "local": -22,
+        "error": 0,
+        "source": "retry-b 采集记录 / 固定修订候选 2"
+      },
+      {
+        "id": "retry-b-c3",
+        "clock": "nodea",
+        "label": "重试乙候选 3",
+        "local": -20,
+        "error": 0,
+        "source": "retry-b 采集记录 / 固定修订候选 3"
+      },
+      {
+        "id": "retry-b-c4",
+        "clock": "nodea",
+        "label": "重试乙候选 4",
+        "local": -18,
+        "error": 0,
+        "source": "retry-b 采集记录 / 固定修订候选 4"
+      },
+      {
+        "id": "retry-b-c5",
+        "clock": "nodea",
+        "label": "重试乙候选 5",
+        "local": -16,
+        "error": 0,
+        "source": "retry-b 采集记录 / 固定修订候选 5"
+      },
+      {
+        "id": "retry-b-c6",
+        "clock": "nodea",
+        "label": "重试乙候选 6",
+        "local": -14,
+        "error": 0,
+        "source": "retry-b 采集记录 / 固定修订候选 6"
+      },
+      {
+        "id": "anchor-c1",
+        "clock": "nodeb",
+        "label": "锚点候选 1",
+        "local": -29,
+        "error": 0,
+        "source": "anchor 采集记录 / 固定修订候选 1"
+      },
+      {
+        "id": "anchor-c2",
+        "clock": "nodeb",
+        "label": "锚点候选 2",
+        "local": -27,
+        "error": 0,
+        "source": "anchor 采集记录 / 固定修订候选 2"
+      },
+      {
+        "id": "anchor-c3",
+        "clock": "nodeb",
+        "label": "锚点候选 3",
+        "local": -25,
+        "error": 0,
+        "source": "anchor 采集记录 / 固定修订候选 3"
+      },
+      {
+        "id": "anchor-c4",
+        "clock": "nodeb",
+        "label": "锚点候选 4",
+        "local": -23,
+        "error": 0,
+        "source": "anchor 采集记录 / 固定修订候选 4"
+      },
+      {
+        "id": "anchor-c5",
+        "clock": "nodeb",
+        "label": "锚点候选 5",
+        "local": -21,
+        "error": 0,
+        "source": "anchor 采集记录 / 固定修订候选 5"
+      },
+      {
+        "id": "anchor-c6",
+        "clock": "nodeb",
+        "label": "锚点候选 6",
+        "local": -19,
+        "error": 0,
+        "source": "anchor 采集记录 / 固定修订候选 6"
+      },
+      {
+        "id": "probe-c1",
+        "clock": "watch",
+        "label": "探针候选 1",
+        "local": 26,
+        "error": 0,
+        "source": "probe 采集记录 / 固定修订候选 1"
+      },
+      {
+        "id": "probe-c2",
+        "clock": "watch",
+        "label": "探针候选 2",
+        "local": 28,
+        "error": 0,
+        "source": "probe 采集记录 / 固定修订候选 2"
+      },
+      {
+        "id": "probe-c3",
+        "clock": "watch",
+        "label": "探针候选 3",
+        "local": 30,
+        "error": 0,
+        "source": "probe 采集记录 / 固定修订候选 3"
+      },
+      {
+        "id": "probe-c4",
+        "clock": "watch",
+        "label": "探针候选 4",
+        "local": 32,
+        "error": 0,
+        "source": "probe 采集记录 / 固定修订候选 4"
+      },
+      {
+        "id": "probe-c5",
+        "clock": "watch",
+        "label": "探针候选 5",
+        "local": 34,
+        "error": 0,
+        "source": "probe 采集记录 / 固定修订候选 5"
+      },
+      {
+        "id": "probe-c6",
+        "clock": "watch",
+        "label": "探针候选 6",
+        "local": 36,
+        "error": 0,
+        "source": "probe 采集记录 / 固定修订候选 6"
+      },
+      {
+        "id": "flank-c1",
+        "clock": "watch",
+        "label": "侧翼候选 1",
+        "local": 29,
+        "error": 0,
+        "source": "flank 采集记录 / 固定修订候选 1"
+      },
+      {
+        "id": "flank-c2",
+        "clock": "watch",
+        "label": "侧翼候选 2",
+        "local": 31,
+        "error": 0,
+        "source": "flank 采集记录 / 固定修订候选 2"
+      },
+      {
+        "id": "flank-c3",
+        "clock": "watch",
+        "label": "侧翼候选 3",
+        "local": 33,
+        "error": 0,
+        "source": "flank 采集记录 / 固定修订候选 3"
+      },
+      {
+        "id": "flank-c4",
+        "clock": "watch",
+        "label": "侧翼候选 4",
+        "local": 35,
+        "error": 0,
+        "source": "flank 采集记录 / 固定修订候选 4"
+      },
+      {
+        "id": "flank-c5",
+        "clock": "watch",
+        "label": "侧翼候选 5",
+        "local": 37,
+        "error": 0,
+        "source": "flank 采集记录 / 固定修订候选 5"
+      },
+      {
+        "id": "flank-c6",
+        "clock": "watch",
+        "label": "侧翼候选 6",
+        "local": 39,
+        "error": 0,
+        "source": "flank 采集记录 / 固定修订候选 6"
+      },
+      {
+        "id": "sweep-c1",
+        "clock": "watch",
+        "label": "巡扫候选 1",
+        "local": 36,
+        "error": 0,
+        "source": "sweep 采集记录 / 固定修订候选 1"
+      },
+      {
+        "id": "sweep-c2",
+        "clock": "watch",
+        "label": "巡扫候选 2",
+        "local": 38,
+        "error": 0,
+        "source": "sweep 采集记录 / 固定修订候选 2"
+      },
+      {
+        "id": "sweep-c3",
+        "clock": "watch",
+        "label": "巡扫候选 3",
+        "local": 40,
+        "error": 0,
+        "source": "sweep 采集记录 / 固定修订候选 3"
+      },
+      {
+        "id": "sweep-c4",
+        "clock": "watch",
+        "label": "巡扫候选 4",
+        "local": 42,
+        "error": 0,
+        "source": "sweep 采集记录 / 固定修订候选 4"
+      },
+      {
+        "id": "sweep-c5",
+        "clock": "watch",
+        "label": "巡扫候选 5",
+        "local": 44,
+        "error": 0,
+        "source": "sweep 采集记录 / 固定修订候选 5"
+      },
+      {
+        "id": "sweep-c6",
+        "clock": "watch",
+        "label": "巡扫候选 6",
+        "local": 46,
+        "error": 0,
+        "source": "sweep 采集记录 / 固定修订候选 6"
+      }
+    ],
+    "calibrations": [
+      {
+        "id": "partial-edge-anchor",
+        "left": "ref",
+        "right": "edge",
+        "low": -6,
+        "high": 6,
+        "source": "入口参考校时（固定修订）"
+      },
+      {
+        "id": "partial-nodea-delta",
+        "left": "edge",
+        "right": "nodea",
+        "low": 26,
+        "high": 38,
+        "source": "重试节点甲校时回执"
+      },
+      {
+        "id": "partial-nodeb-delta",
+        "left": "nodea",
+        "right": "nodeb",
+        "low": 2,
+        "high": 14,
+        "source": "节点间校时回执"
+      },
+      {
+        "id": "partial-echo-delta",
+        "left": "nodea",
+        "right": "echo",
+        "low": -7,
+        "high": 5,
+        "source": "回执节点校时回执"
+      },
+      {
+        "id": "partial-watch-anchor",
+        "left": "ref",
+        "right": "watch",
+        "low": -6,
+        "high": 6,
+        "source": "观测器参考校时"
+      },
+      {
+        "id": "partial-echo-span",
+        "left": "edge",
+        "right": "echo",
+        "low": 20,
+        "high": 20,
+        "source": "回执钟域固定跨度（闭环证据，跨 edge→echo）"
+      }
+    ],
+    "links": [
+      {
+        "id": "order-entry-c1-entry-c2",
+        "left": "entry-c1",
+        "right": "entry-c2",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-entry-c2-entry-c3",
+        "left": "entry-c2",
+        "right": "entry-c3",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-entry-c3-entry-c4",
+        "left": "entry-c3",
+        "right": "entry-c4",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-entry-c4-entry-c5",
+        "left": "entry-c4",
+        "right": "entry-c5",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-entry-c5-entry-c6",
+        "left": "entry-c5",
+        "right": "entry-c6",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-receipt-c1-receipt-c2",
+        "left": "receipt-c1",
+        "right": "receipt-c2",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-receipt-c2-receipt-c3",
+        "left": "receipt-c2",
+        "right": "receipt-c3",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-receipt-c3-receipt-c4",
+        "left": "receipt-c3",
+        "right": "receipt-c4",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-receipt-c4-receipt-c5",
+        "left": "receipt-c4",
+        "right": "receipt-c5",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-receipt-c5-receipt-c6",
+        "left": "receipt-c5",
+        "right": "receipt-c6",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-retry-a-c1-retry-a-c2",
+        "left": "retry-a-c1",
+        "right": "retry-a-c2",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-retry-a-c2-retry-a-c3",
+        "left": "retry-a-c2",
+        "right": "retry-a-c3",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-retry-a-c3-retry-a-c4",
+        "left": "retry-a-c3",
+        "right": "retry-a-c4",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-retry-a-c4-retry-a-c5",
+        "left": "retry-a-c4",
+        "right": "retry-a-c5",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-retry-a-c5-retry-a-c6",
+        "left": "retry-a-c5",
+        "right": "retry-a-c6",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-retry-b-c1-retry-b-c2",
+        "left": "retry-b-c1",
+        "right": "retry-b-c2",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-retry-b-c2-retry-b-c3",
+        "left": "retry-b-c2",
+        "right": "retry-b-c3",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-retry-b-c3-retry-b-c4",
+        "left": "retry-b-c3",
+        "right": "retry-b-c4",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-retry-b-c4-retry-b-c5",
+        "left": "retry-b-c4",
+        "right": "retry-b-c5",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-retry-b-c5-retry-b-c6",
+        "left": "retry-b-c5",
+        "right": "retry-b-c6",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-anchor-c1-anchor-c2",
+        "left": "anchor-c1",
+        "right": "anchor-c2",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-anchor-c2-anchor-c3",
+        "left": "anchor-c2",
+        "right": "anchor-c3",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-anchor-c3-anchor-c4",
+        "left": "anchor-c3",
+        "right": "anchor-c4",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-anchor-c4-anchor-c5",
+        "left": "anchor-c4",
+        "right": "anchor-c5",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-anchor-c5-anchor-c6",
+        "left": "anchor-c5",
+        "right": "anchor-c6",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-probe-c1-probe-c2",
+        "left": "probe-c1",
+        "right": "probe-c2",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-probe-c2-probe-c3",
+        "left": "probe-c2",
+        "right": "probe-c3",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-probe-c3-probe-c4",
+        "left": "probe-c3",
+        "right": "probe-c4",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-probe-c4-probe-c5",
+        "left": "probe-c4",
+        "right": "probe-c5",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-probe-c5-probe-c6",
+        "left": "probe-c5",
+        "right": "probe-c6",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-flank-c1-flank-c2",
+        "left": "flank-c1",
+        "right": "flank-c2",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-flank-c2-flank-c3",
+        "left": "flank-c2",
+        "right": "flank-c3",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-flank-c3-flank-c4",
+        "left": "flank-c3",
+        "right": "flank-c4",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-flank-c4-flank-c5",
+        "left": "flank-c4",
+        "right": "flank-c5",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-flank-c5-flank-c6",
+        "left": "flank-c5",
+        "right": "flank-c6",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-sweep-c1-sweep-c2",
+        "left": "sweep-c1",
+        "right": "sweep-c2",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-sweep-c2-sweep-c3",
+        "left": "sweep-c2",
+        "right": "sweep-c3",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-sweep-c3-sweep-c4",
+        "left": "sweep-c3",
+        "right": "sweep-c4",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-sweep-c4-sweep-c5",
+        "left": "sweep-c4",
+        "right": "sweep-c5",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      },
+      {
+        "id": "order-sweep-c5-sweep-c6",
+        "left": "sweep-c5",
+        "right": "sweep-c6",
+        "low": -40,
+        "high": 40,
+        "source": "同角色候选顺序（固定修订）"
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "edge-variable-clock",
+  "title": "边界卷 · 单重试钟域偏移可变",
+  "facts": {
+    "clocks": [
+      {
+        "id": "c0",
+        "label": "主采集器"
+      },
+      {
+        "id": "c1",
+        "label": "可变钟域采集器"
+      }
+    ],
+    "events": [
+      {
+        "id": "entry-v",
+        "clock": "c0",
+        "label": "入口",
+        "local": 0,
+        "error": 0,
+        "source": "seq 0"
+      },
+      {
+        "id": "receipt-v",
+        "clock": "c0",
+        "label": "回执",
+        "local": 20,
+        "error": 0,
+        "source": "seq 20"
+      },
+      {
+        "id": "retry-v",
+        "clock": "c1",
+        "label": "唯一重试",
+        "local": 10,
+        "error": 0,
+        "source": "seq 10"
+      }
+    ],
+    "calibrations": [
+      {
+        "id": "v-anchor",
+        "left": "ref",
+        "right": "c0",
+        "low": 0,
+        "high": 0,
+        "source": "固定参考校时"
+      },
+      {
+        "id": "v-delta",
+        "left": "c0",
+        "right": "c1",
+        "low": -8,
+        "high": 8,
+        "source": "可变钟域偏移"
+      }
+    ],
+    "links": []
+  }
+}
