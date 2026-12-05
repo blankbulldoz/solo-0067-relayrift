@@ -1,0 +1,633 @@
+{
+  "started_at": "2026-12-05T22:18:46.973840+00:00",
+  "steps": [
+    {
+      "step": "01 载入内置 split-chime 原修订",
+      "result": {
+        "revision": 1,
+        "held": [],
+        "calibrations": [
+          {
+            "high": 15,
+            "id": "far-anchor",
+            "left": "near",
+            "low": 11,
+            "right": "far",
+            "source": "短周期校准回执"
+          },
+          {
+            "high": 0,
+            "id": "near-anchor",
+            "left": "ref",
+            "low": 0,
+            "right": "near",
+            "source": "探测侧参考时钟比对"
+          }
+        ],
+        "links": [
+          {
+            "high": 15,
+            "id": "relay-claim",
+            "left": "send",
+            "low": 12,
+            "right": "receive",
+            "source": "回流估计，待复核"
+          }
+        ],
+        "events": [
+          {
+            "clock": "far",
+            "error": 0,
+            "id": "receive",
+            "label": "汇集侧接收",
+            "local": 131,
+            "source": "汇集记录 / seq 60"
+          },
+          {
+            "clock": "near",
+            "error": 0,
+            "id": "send",
+            "label": "探测侧发送",
+            "local": 140,
+            "source": "探测日志 / seq 4"
+          }
+        ]
+      }
+    },
+    {
+      "step": "02 原修订冲突环与封存拒绝",
+      "result": {
+        "timeline": {
+          "cycle": [
+            {
+              "fact": "links/relay-claim",
+              "from": "event/receive",
+              "to": "event/send",
+              "upper": -12
+            },
+            {
+              "fact": "event/send",
+              "from": "event/send",
+              "to": "clock/near",
+              "upper": -140
+            },
+            {
+              "fact": "calibrations/far-anchor",
+              "from": "clock/near",
+              "to": "clock/far",
+              "upper": 15
+            },
+            {
+              "fact": "event/receive",
+              "from": "clock/far",
+              "to": "event/receive",
+              "upper": 131
+            }
+          ],
+          "events": [],
+          "status": "conflict",
+          "total": -6
+        },
+        "seal_attempt": {
+          "error": "证据冲突的修订无法封存"
+        }
+      }
+    },
+    {
+      "step": "03 现场方签署：搁置 links/relay-claim",
+      "result": {
+        "revision": 2,
+        "timeline": {
+          "events": [
+            {
+              "clock": "far",
+              "error": 0,
+              "id": "receive",
+              "label": "汇集侧接收",
+              "local": 131,
+              "max": 146,
+              "min": 142,
+              "source": "汇集记录 / seq 60"
+            },
+            {
+              "clock": "near",
+              "error": 0,
+              "id": "send",
+              "label": "探测侧发送",
+              "local": 140,
+              "max": 140,
+              "min": 140,
+              "source": "探测日志 / seq 4"
+            }
+          ],
+          "status": "ready"
+        },
+        "pair": {
+          "lower_proof": [
+            {
+              "fact": "event/receive",
+              "from": "event/receive",
+              "to": "clock/far",
+              "upper": -131
+            },
+            {
+              "fact": "calibrations/far-anchor",
+              "from": "clock/far",
+              "to": "clock/near",
+              "upper": -11
+            },
+            {
+              "fact": "event/send",
+              "from": "clock/near",
+              "to": "event/send",
+              "upper": 140
+            }
+          ],
+          "max": 6,
+          "min": 2,
+          "status": "before",
+          "upper_proof": [
+            {
+              "fact": "event/send",
+              "from": "event/send",
+              "to": "clock/near",
+              "upper": -140
+            },
+            {
+              "fact": "calibrations/far-anchor",
+              "from": "clock/near",
+              "to": "clock/far",
+              "upper": 15
+            },
+            {
+              "fact": "event/receive",
+              "from": "clock/far",
+              "to": "event/receive",
+              "upper": 131
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "04 写入保护（409 与空操作）",
+      "result": {
+        "stale_409": {
+          "error": "当前修订为 2，请重读后再次提交"
+        },
+        "noop_revision": 2
+      }
+    },
+    {
+      "step": "05 恢复搁置后矛盾重现",
+      "result": {
+        "revision": 3,
+        "timeline": {
+          "cycle": [
+            {
+              "fact": "links/relay-claim",
+              "from": "event/receive",
+              "to": "event/send",
+              "upper": -12
+            },
+            {
+              "fact": "event/send",
+              "from": "event/send",
+              "to": "clock/near",
+              "upper": -140
+            },
+            {
+              "fact": "calibrations/far-anchor",
+              "from": "clock/near",
+              "to": "clock/far",
+              "upper": 15
+            },
+            {
+              "fact": "event/receive",
+              "from": "clock/far",
+              "to": "event/receive",
+              "upper": 131
+            }
+          ],
+          "events": [],
+          "status": "conflict",
+          "total": -6
+        }
+      }
+    },
+    {
+      "step": "06 再搁置形成现场方可封存修订",
+      "result": {
+        "revision": 4,
+        "pair": {
+          "lower_proof": [
+            {
+              "fact": "event/receive",
+              "from": "event/receive",
+              "to": "clock/far",
+              "upper": -131
+            },
+            {
+              "fact": "calibrations/far-anchor",
+              "from": "clock/far",
+              "to": "clock/near",
+              "upper": -11
+            },
+            {
+              "fact": "event/send",
+              "from": "clock/near",
+              "to": "event/send",
+              "upper": 140
+            }
+          ],
+          "max": 6,
+          "min": 2,
+          "status": "before",
+          "upper_proof": [
+            {
+              "fact": "event/send",
+              "from": "event/send",
+              "to": "clock/near",
+              "upper": -140
+            },
+            {
+              "fact": "calibrations/far-anchor",
+              "from": "clock/near",
+              "to": "clock/far",
+              "upper": 15
+            },
+            {
+              "fact": "event/receive",
+              "from": "clock/far",
+              "to": "event/receive",
+              "upper": 131
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "07 修订对照（1 对 4）",
+      "result": {
+        "absent": [],
+        "added": [],
+        "after": {
+          "lower_proof": [
+            {
+              "fact": "event/receive",
+              "from": "event/receive",
+              "to": "clock/far",
+              "upper": -131
+            },
+            {
+              "fact": "calibrations/far-anchor",
+              "from": "clock/far",
+              "to": "clock/near",
+              "upper": -11
+            },
+            {
+              "fact": "event/send",
+              "from": "clock/near",
+              "to": "event/send",
+              "upper": 140
+            }
+          ],
+          "max": 6,
+          "min": 2,
+          "revision": 4,
+          "status": "before",
+          "upper_proof": [
+            {
+              "fact": "event/send",
+              "from": "event/send",
+              "to": "clock/near",
+              "upper": -140
+            },
+            {
+              "fact": "calibrations/far-anchor",
+              "from": "clock/near",
+              "to": "clock/far",
+              "upper": 15
+            },
+            {
+              "fact": "event/receive",
+              "from": "clock/far",
+              "to": "event/receive",
+              "upper": 131
+            }
+          ]
+        },
+        "before": {
+          "revision": 1,
+          "status": "conflict"
+        },
+        "held": [
+          "links/relay-claim"
+        ],
+        "restored": []
+      }
+    },
+    {
+      "step": "08 现场方交接件封存",
+      "result": {
+        "digest": "923ead79d8cb7e0e7c64e64094b96d258e489d2438949eed71a19f3f91cbdfa7",
+        "claims": [
+          {
+            "left": "send",
+            "lower_proof": [
+              {
+                "fact": "event/receive",
+                "from": "event/receive",
+                "to": "clock/far",
+                "upper": -131
+              },
+              {
+                "fact": "calibrations/far-anchor",
+                "from": "clock/far",
+                "to": "clock/near",
+                "upper": -11
+              },
+              {
+                "fact": "event/send",
+                "from": "clock/near",
+                "to": "event/send",
+                "upper": 140
+              }
+            ],
+            "max": 6,
+            "min": 2,
+            "right": "receive",
+            "status": "before",
+            "upper_proof": [
+              {
+                "fact": "event/send",
+                "from": "event/send",
+                "to": "clock/near",
+                "upper": -140
+              },
+              {
+                "fact": "calibrations/far-anchor",
+                "from": "clock/near",
+                "to": "clock/far",
+                "upper": 15
+              },
+              {
+                "fact": "event/receive",
+                "from": "clock/far",
+                "to": "event/receive",
+                "upper": 131
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": "09 编审专用转发方版本",
+      "result": {
+        "folio": "split-chime-relay",
+        "revision": 3,
+        "held": [
+          "calibrations/far-anchor",
+          "calibrations/near-anchor"
+        ],
+        "pair": {
+          "lower_proof": [
+            {
+              "fact": "links/relay-claim",
+              "from": "event/receive",
+              "to": "event/send",
+              "upper": -12
+            }
+          ],
+          "max": 15,
+          "min": 12,
+          "status": "before",
+          "upper_proof": [
+            {
+              "fact": "links/relay-claim",
+              "from": "event/send",
+              "to": "event/receive",
+              "upper": 15
+            }
+          ]
+        },
+        "timeline": {
+          "events": [
+            {
+              "clock": "far",
+              "error": 0,
+              "id": "receive",
+              "label": "汇集侧接收",
+              "local": 131,
+              "max": null,
+              "min": null,
+              "source": "汇集记录 / seq 60"
+            },
+            {
+              "clock": "near",
+              "error": 0,
+              "id": "send",
+              "label": "探测侧发送",
+              "local": 140,
+              "max": null,
+              "min": null,
+              "source": "探测日志 / seq 4"
+            }
+          ],
+          "status": "ready"
+        },
+        "handoff_digest": "d855a3e78c58260e005dac883dde79fd520bbfe86e87ca6a17d180b8c0fbc900"
+      }
+    },
+    {
+      "step": "10 独立实例离线复算与防篡改",
+      "result": {
+        "site_verify": {
+          "claims": [
+            {
+              "left": "send",
+              "lower_proof": [
+                {
+                  "fact": "event/receive",
+                  "from": "event/receive",
+                  "to": "clock/far",
+                  "upper": -131
+                },
+                {
+                  "fact": "calibrations/far-anchor",
+                  "from": "clock/far",
+                  "to": "clock/near",
+                  "upper": -11
+                },
+                {
+                  "fact": "event/send",
+                  "from": "clock/near",
+                  "to": "event/send",
+                  "upper": 140
+                }
+              ],
+              "max": 6,
+              "min": 2,
+              "right": "receive",
+              "status": "before",
+              "upper_proof": [
+                {
+                  "fact": "event/send",
+                  "from": "event/send",
+                  "to": "clock/near",
+                  "upper": -140
+                },
+                {
+                  "fact": "calibrations/far-anchor",
+                  "from": "clock/near",
+                  "to": "clock/far",
+                  "upper": 15
+                },
+                {
+                  "fact": "event/receive",
+                  "from": "clock/far",
+                  "to": "event/receive",
+                  "upper": 131
+                }
+              ]
+            }
+          ],
+          "digest": "923ead79d8cb7e0e7c64e64094b96d258e489d2438949eed71a19f3f91cbdfa7",
+          "folio": "split-chime",
+          "revision": 4
+        },
+        "relay_verify": {
+          "claims": [
+            {
+              "left": "send",
+              "lower_proof": [
+                {
+                  "fact": "links/relay-claim",
+                  "from": "event/receive",
+                  "to": "event/send",
+                  "upper": -12
+                }
+              ],
+              "max": 15,
+              "min": 12,
+              "right": "receive",
+              "status": "before",
+              "upper_proof": [
+                {
+                  "fact": "links/relay-claim",
+                  "from": "event/send",
+                  "to": "event/receive",
+                  "upper": 15
+                }
+              ]
+            }
+          ],
+          "digest": "d855a3e78c58260e005dac883dde79fd520bbfe86e87ca6a17d180b8c0fbc900",
+          "folio": "split-chime-relay",
+          "revision": 3
+        },
+        "recipient_folios": [],
+        "tampered_rejected": {
+          "error": "交接件摘要不一致"
+        }
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "name": "rev1 为原始修订",
+      "passed": true,
+      "detail": "revision=1, held=[]"
+    },
+    {
+      "name": "原修订存在负权环",
+      "passed": true,
+      "detail": "status=conflict, total=-6"
+    },
+    {
+      "name": "矛盾修订拒绝封存",
+      "passed": true,
+      "detail": "{\"error\": \"证据冲突的修订无法封存\"}"
+    },
+    {
+      "name": "搁置生成修订 2",
+      "passed": true,
+      "detail": "revision=2, held=['links/relay-claim']"
+    },
+    {
+      "name": "修订 2 恢复可复核",
+      "passed": true,
+      "detail": "{\"events\": [{\"clock\": \"far\", \"error\": 0, \"id\": \"receive\", \"label\": \"汇集侧接收\", \"local\": 131, \"max\": 146, \"min\": 142, \"source\": \"汇集记录 / seq 60\"}, {\"clock\": \"near\", \"error\": 0, \"id\": \"send\", \"label\": \"探测侧发送\", \"local\": 140, \"max\": 140, \"min\": 140, \"source\": \"探测日志 / seq 4\"}], \"status\": \"ready\"}"
+    },
+    {
+      "name": "现场方时差界 [2,6] 且可证在先",
+      "passed": true,
+      "detail": "{\"lower_proof\": [{\"fact\": \"event/receive\", \"from\": \"event/receive\", \"to\": \"clock/far\", \"upper\": -131}, {\"fact\": \"calibrations/far-anchor\", \"from\": \"clock/far\", \"to\": \"clock/near\", \"upper\": -11}, {\"fact\": \"event/send\", \"from\": \"clock/near\", \"to\": \"event/send\", \"upper\": 140}], \"max\": 6, \"min\": 2, \"status\": \"before\", \"upper_proof\": [{\"fact\": \"event/send\", \"from\": \"event/send\", \"to\": \"clock/near\", \"upper\": -140}, {\"fact\": \"calibrations/far-anchor\", \"from\": \"clock/near\", \"to\": \"clock/far\", \"upper\": 15}, {\"fact\": \"event/receive\", \"from\": \"clock/far\", \"to\": \"event/receive\", \"upper\": 131}]}"
+    },
+    {
+      "name": "过期 expected 返回 409",
+      "passed": true,
+      "detail": "{\"error\": \"当前修订为 2，请重读后再次提交\"}"
+    },
+    {
+      "name": "重复搁置为空操作且不升修订",
+      "passed": true,
+      "detail": "revision=2"
+    },
+    {
+      "name": "恢复后修订 3 重新冲突",
+      "passed": true,
+      "detail": "revision=3, status=conflict"
+    },
+    {
+      "name": "再搁置后时差界仍为 [2,6]",
+      "passed": true,
+      "detail": "{\"lower_proof\": [{\"fact\": \"event/receive\", \"from\": \"event/receive\", \"to\": \"clock/far\", \"upper\": -131}, {\"fact\": \"calibrations/far-anchor\", \"from\": \"clock/far\", \"to\": \"clock/near\", \"upper\": -11}, {\"fact\": \"event/send\", \"from\": \"clock/near\", \"to\": \"event/send\", \"upper\": 140}], \"max\": 6, \"min\": 2, \"status\": \"before\", \"upper_proof\": [{\"fact\": \"event/send\", \"from\": \"event/send\", \"to\": \"clock/near\", \"upper\": -140}, {\"fact\": \"calibrations/far-anchor\", \"from\": \"clock/near\", \"to\": \"clock/far\", \"upper\": 15}, {\"fact\": \"event/receive\", \"from\": \"clock/far\", \"to\": \"event/receive\", \"upper\": 131}]}"
+    },
+    {
+      "name": "对照显示 conflict -> before 且定位搁置项",
+      "passed": true,
+      "detail": "{\"absent\": [], \"added\": [], \"after\": {\"lower_proof\": [{\"fact\": \"event/receive\", \"from\": \"event/receive\", \"to\": \"clock/far\", \"upper\": -131}, {\"fact\": \"calibrations/far-anchor\", \"from\": \"clock/far\", \"to\": \"clock/near\", \"upper\": -11}, {\"fact\": \"event/send\", \"from\": \"clock/near\", \"to\": \"event/send\", \"upper\": 140}], \"max\": 6, \"min\": 2, \"revision\": 4, \"status\": \"before\", \"upper_proof\": [{\"fact\": \"event/send\", \"from\": \"event/send\", \"to\": \"clock/near\", \"upper\": -140}, {\"fact\": \"calibrations/far-anchor\", \"from\": \"clock/near\", \"to\": \"clock/far\", \"upper\": 15}, {\"fact\": \"event/receive\", \"from\": \"clock/far\", \"to\": \"event/receive\", \"upper\": 131}]}, \"before\": {\"revision\": 1, \"status\": \"conflict\"}, \"held\": [\"links/relay-claim\"], \"restored\": []}"
+    },
+    {
+      "name": "转发方版本仅搁置两条校时",
+      "passed": true,
+      "detail": "held=['calibrations/far-anchor', 'calibrations/near-anchor']"
+    },
+    {
+      "name": "转发方单证据时差界 [12,15] 且可证在先",
+      "passed": true,
+      "detail": "{\"lower_proof\": [{\"fact\": \"links/relay-claim\", \"from\": \"event/receive\", \"to\": \"event/send\", \"upper\": -12}], \"max\": 15, \"min\": 12, \"status\": \"before\", \"upper_proof\": [{\"fact\": \"links/relay-claim\", \"from\": \"event/send\", \"to\": \"event/receive\", \"upper\": 15}]}"
+    },
+    {
+      "name": "转发方版本无绝对时间锚（事件范围无界）",
+      "passed": true,
+      "detail": "{\"events\": [{\"clock\": \"far\", \"error\": 0, \"id\": \"receive\", \"label\": \"汇集侧接收\", \"local\": 131, \"max\": null, \"min\": null, \"source\": \"汇集记录 / seq 60\"}, {\"clock\": \"near\", \"error\": 0, \"id\": \"send\", \"label\": \"探测侧发送\", \"local\": 140, \"max\": null, \"min\": null, \"source\": \"探测日志 / seq 4\"}], \"status\": \"ready\"}"
+    },
+    {
+      "name": "现场方交接件独立复算一致",
+      "passed": true,
+      "detail": "{\"claims\": [{\"left\": \"send\", \"lower_proof\": [{\"fact\": \"event/receive\", \"from\": \"event/receive\", \"to\": \"clock/far\", \"upper\": -131}, {\"fact\": \"calibrations/far-anchor\", \"from\": \"clock/far\", \"to\": \"clock/near\", \"upper\": -11}, {\"fact\": \"event/send\", \"from\": \"clock/near\", \"to\": \"event/send\", \"upper\": 140}], \"max\": 6, \"min\": 2, \"right\": \"receive\", \"status\": \"before\", \"upper_proof\": [{\"fact\": \"event/send\", \"from\": \"event/send\", \"to\": \"clock/near\", \"upper\": -140}, {\"fact\": \"calibrations/far-anchor\", \"from\": \"clock/near\", \"to\": \"clock/far\", \"upper\": 15}, {\"fact\": \"event/receive\", \"from\": \"clock/far\", \"to\": \"event/receive\", \"upper\": 131}]}], \"digest\": \"923ead79d8cb7e0e7c64e64094b96d258e489d2438949eed71a19f3f91cbdfa7\", \"folio\": \"split-chime\", \"revision\": 4}"
+    },
+    {
+      "name": "转发方交接件独立复算一致",
+      "passed": true,
+      "detail": "{\"claims\": [{\"left\": \"send\", \"lower_proof\": [{\"fact\": \"links/relay-claim\", \"from\": \"event/receive\", \"to\": \"event/send\", \"upper\": -12}], \"max\": 15, \"min\": 12, \"right\": \"receive\", \"status\": \"before\", \"upper_proof\": [{\"fact\": \"links/relay-claim\", \"from\": \"event/send\", \"to\": \"event/receive\", \"upper\": 15}]}], \"digest\": \"d855a3e78c58260e005dac883dde79fd520bbfe86e87ca6a17d180b8c0fbc900\", \"folio\": \"split-chime-relay\", \"revision\": 3}"
+    },
+    {
+      "name": "验收端不写入事故事实",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "篡改交接件被拒绝",
+      "passed": true,
+      "detail": "{\"error\": \"交接件摘要不一致\"}"
+    }
+  ],
+  "finished_at": "2026-12-05T22:18:47.140729+00:00",
+  "database_dir": "/tmp/relayrift-notice-jbo1chv8",
+  "site_handoff_digest": "923ead79d8cb7e0e7c64e64094b96d258e489d2438949eed71a19f3f91cbdfa7",
+  "relay_handoff_digest": "d855a3e78c58260e005dac883dde79fd520bbfe86e87ca6a17d180b8c0fbc900"
+}
