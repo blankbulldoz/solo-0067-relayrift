@@ -21,3 +21,9 @@
 .evidence-table button{min-height:30px;padding-block:4px}
 .window-list{display:grid;gap:5px;list-style:none;padding-left:0!important}
 .window-list li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #ebe7df;padding:4px 0}
+.handoff-list,.chain-list{margin:7px 0;padding-left:22px;display:grid;gap:4px}
+.handoff-list li,.chain-list li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid #ebe7df;padding:4px 0}
+.handoff-list .muted,.chain-list .muted{font-size:12px;white-space:nowrap}
+.verdict{color:#37265b;font-variant-numeric:tabular-nums}
+.refusal{border-left:3px solid #a45736;margin:8px 0;padding:8px 12px;background:#faf0e9;color:#6a3a26}
+.hint{padding:0 19px 12px;color:var(--muted);font-size:12px;margin-top:-4px}

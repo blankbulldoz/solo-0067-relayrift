@@ -2,13 +2,23 @@ from .. import catalog
 from ..errors import Missing
 from ..records import folios, packets, revisions
 from ..records.snapshot import with_facts, with_hold
-from ..review.handoff import seal, verify
-from ..values import fields, integer, token
+from ..review.handoff import seal as seal_handoff, verify as verify_handoff
+from ..review.supplement import result as supplement_result, seal as seal_supplement, verify_packet
+from ..values import checksum, fields, integer, token
+
+
+def archive(database):
+    return packets.Archive(database)
 
 
 def write(database, parts, data):
     if parts == ["verify"]:
-        return verify(data)
+        verified = verify_packet(data, archive(database), verify_handoff)
+        return supplement_result(verified)
+    if parts == ["archive", "handoffs"]:
+        fields(data, ("packet",))
+        verified = verify_packet(data["packet"], archive(database), verify_handoff)
+        return archive(database).admit(data["packet"], verified)
     if parts == ["folios"]:
         with database.writer() as db:
             return folios.create(db, data)
@@ -23,7 +33,16 @@ def write(database, parts, data):
         fields(data, ("revision", "memo", "pairs"))
         with database.connection() as db:
             snapshot = revisions.find(db, identity, integer(data["revision"], 1))
-        packet = seal(snapshot, data["memo"], data["pairs"])
+        packet = seal_handoff(snapshot, data["memo"], data["pairs"])
+        with database.writer() as db:
+            packets.remember(db, packet)
+        return packet
+    if action == "supplements":
+        fields(data, ("parent", "revision", "memo", "pairs"))
+        parent = packets.retrieve(database, checksum(data["parent"]))
+        with database.connection() as db:
+            snapshot = revisions.find(db, identity, integer(data["revision"], 1))
+        packet = seal_supplement(parent, snapshot, data["memo"], data["pairs"])
         with database.writer() as db:
             packets.remember(db, packet)
         return packet

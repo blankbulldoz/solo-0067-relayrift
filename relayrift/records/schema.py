@@ -8,9 +8,8 @@ CREATE TABLE IF NOT EXISTS revisions (
     folio TEXT NOT NULL REFERENCES folios(id), number INTEGER NOT NULL, snapshot TEXT NOT NULL,
     PRIMARY KEY (folio, number)
 );
-CREATE TABLE IF NOT EXISTS handoffs (
-    id TEXT PRIMARY KEY, folio TEXT NOT NULL, revision INTEGER NOT NULL, packet TEXT NOT NULL,
-    FOREIGN KEY (folio, revision) REFERENCES revisions(folio, number)
+CREATE TABLE IF NOT EXISTS packets (
+    id TEXT PRIMARY KEY, folio TEXT NOT NULL, revision INTEGER NOT NULL, packet TEXT NOT NULL
 );
 """
 

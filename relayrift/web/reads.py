@@ -6,8 +6,9 @@ from ..chronology.analysis import Chronology
 from ..errors import InputError, Missing
 from ..records import folios, packets, revisions
 from ..review.compare import compare
+from ..review.supplement import kind_of
 from ..review.windows import impact
-from ..values import integer, token
+from ..values import checksum, integer, token
 
 
 def query_number(query, key, optional=False):
@@ -38,7 +39,11 @@ def read(database, parts, search):
         if parts == ["folios"]:
             return folios.listing(db)
         if len(parts) == 2 and parts[0] == "handoffs":
-            return packets.retrieve(db, parts[1])
+            return packets.retrieve(database, parts[1])
+        if len(parts) == 3 and parts[0] == "handoffs" and parts[2] == "lineage":
+            identity = checksum(parts[1])
+            lineage = packets.lineage_of(packets.Archive(database), identity)
+            return {"packet": identity, **lineage}
         if len(parts) not in {2, 3} or parts[0] != "folios":
             raise Missing("没有对应的读取入口")
         identity = token(parts[1])

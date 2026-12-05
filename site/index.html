@@ -51,10 +51,16 @@
       <form id="import" class="editor"><label>卷材料或新增事实<textarea name="source" rows="5" required placeholder="粘贴 JSON 材料"></textarea></label><div class="actions"><button name="action" value="new">导入新卷</button><button name="action" value="append" class="quiet">追加到当前修订</button></div></form>
     </details>
     <details class="sheet drawer"><summary>封存与交接验收</summary>
-      <form id="seal" class="editor"><label>交接说明<input name="memo" maxlength="600" required></label><button>封存所选事件</button></form>
+      <form id="seal" class="editor"><label>交接说明<input name="memo" maxlength="600" required></label>
+        <label>祖件<select name="parent"><option value="">无（整包）</option></select></label>
+        <button>封存所选事件</button></form>
+      <p class="hint">选择祖件后只封存新增事实、参与状态变化与本次结论；不选则按原版导出整包。</p>
       <div id="handoffs" class="result"></div>
-      <form id="verify" class="editor"><label>离线交接件<input name="packet" type="file" accept=".json,application/json" required></label><button class="quiet">复算交接件</button></form>
+      <form id="verify" class="editor"><label>离线交接件<input name="packet" type="file" accept=".json,application/json" required></label>
+        <button name="action" value="verify">仅复算</button>
+        <button name="action" value="archive" class="quiet">复算并入库</button></form>
       <div id="verify-result" class="result" aria-live="polite"></div>
+      <div id="chain-result" class="result" aria-live="polite"></div>
     </details>
   </main>
   <dialog id="demos"><form method="dialog" class="demo-dialog"><h2>载入演习样本</h2><div id="demo-items"></div><button class="quiet">关闭</button></form></dialog>

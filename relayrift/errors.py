@@ -8,3 +8,11 @@ class Missing(InputError):
 
 class Stale(InputError):
     """The writer's selected revision is no longer the head."""
+
+
+class Rejected(InputError):
+    """A received handoff or supplement cannot be admitted to the local archive."""
+
+    def __init__(self, message, reason):
+        super().__init__(message)
+        self.reason = reason

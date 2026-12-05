@@ -5,7 +5,7 @@ import sqlite3
 from urllib.parse import urlsplit
 
 from ..encoding import packed, read_json
-from ..errors import InputError, Missing, Stale
+from ..errors import InputError, Missing, Rejected, Stale
 from .reads import read
 from .static import asset
 from .writes import write
@@ -72,6 +72,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {"error": str(exc)})
         except Stale as exc:
             self.send_json(409, {"error": str(exc)})
+        except Rejected as exc:
+            self.send_json(422, {"error": str(exc), "reason": exc.reason})
         except (InputError, ValueError) as exc:
             self.send_json(400, {"error": str(exc) if isinstance(exc, InputError) else "请求字段或路径格式无效"})
         except sqlite3.OperationalError:

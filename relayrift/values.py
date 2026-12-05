@@ -18,6 +18,15 @@ def token(value):
     return value
 
 
+CHECKSUM = re.compile(r"[0-9a-f]{64}\Z")
+
+
+def checksum(value):
+    if type(value) is not str or not CHECKSUM.fullmatch(value):
+        raise InputError("内容标识须为 64 位小写十六进制摘要")
+    return value
+
+
 def text(value, length=160):
     if type(value) is not str or not 1 <= len(value.strip()) <= length or any(ord(c) < 32 or 0xD800 <= ord(c) <= 0xDFFF for c in value):
         raise InputError(f"文字须为 1–{length} 个字符，且不得包含控制字符")

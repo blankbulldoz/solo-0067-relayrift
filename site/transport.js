@@ -4,7 +4,11 @@ export async function api(path, body) {
   };
   const response = await fetch(`/api/${path}`, settings);
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "请求未能完成");
+  if (!response.ok) {
+    const error = new Error(data.error || "请求未能完成");
+    error.reason = data.reason;
+    throw error;
+  }
   return data;
 }
 

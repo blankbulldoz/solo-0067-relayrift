@@ -76,6 +76,15 @@
       "responsibilities": [
         "同一修订的证据与裁决、可见采集来源"
       ]
+    },
+    {
+      "id": "supplement",
+      "name": "补交与祖件链",
+      "path": "relayrift/review/supplement.py",
+      "responsibilities": [
+        "祖件内容身份",
+        "补交链复算与拒收理由"
+      ]
     }
   ],
   "workflows": [
@@ -315,6 +324,26 @@
         "review"
       ],
       "verification": "python3 -m relayrift.inspection replay"
+    },
+    {
+      "id": "supplement",
+      "name": "补交小交接件",
+      "entry": "POST /api/folios/{id}/supplements、POST /api/archive/handoffs",
+      "steps": [
+        "按内容身份选定已封存祖件",
+        "封存新增事实、参与变化与重新裁定结论",
+        "接收端沿祖件链复算后入库"
+      ],
+      "success": "三次连续补交可在离线接收端还原同一结论",
+      "failure": "缺中间件、拿错同号祖件或改写祖件记录分别拒收",
+      "module_ids": [
+        "interface",
+        "records",
+        "wire",
+        "review",
+        "console"
+      ],
+      "verification": "python3 -m relayrift.inspection supplement"
     }
   ],
   "complexity": {

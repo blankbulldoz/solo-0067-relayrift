@@ -2,7 +2,7 @@ import {api, query} from "./transport.js";
 import {byId, node, options} from "./elements.js";
 import {drawTimeline} from "./plot.js";
 import {showEvidence} from "./evidence.js";
-import {showCompare, showHandoffs, showPair, showWindow} from "./results.js";
+import {showArchive, showCompare, showHandoffs, showPair, showRefusal, showSupplementChain, showWindow} from "./results.js";
 
 const selection = {snapshot: null, reading: 0};
 const folio = byId("folio"), revision = byId("revision");
@@ -79,6 +79,11 @@ async function refresh(identity, number) {
     } finally { toggle.disabled = false; }
   }));
   showHandoffs(handoffs);
+  const parents = handoffs.filter(item => item.kind === "relayrift-supplement/1" || item.kind === "relayrift-handoff/1");
+  options(formField(byId("seal"), "parent"),
+          [["", "无（整包）"], ...parents.map(item => [item.id, `修订 ${item.revision} · ${item.kind === "relayrift-supplement/1" ? "补交" : "整包"} · ${item.id.slice(0, 12)}`])],
+          formField(byId("seal"), "parent").value);
+  byId("chain-result").replaceChildren();
 }
 
 function onForm(id, action) {
@@ -132,21 +137,36 @@ onForm("import", async (form, submitter) => {
 });
 onForm("seal", async form => {
   const snapshot = needSnapshot(), {left, right} = currentPair();
-  const packet = await api(`${path(snapshot)}/handoffs`, {revision:snapshot.revision, memo:form.get("memo"), pairs:[[left,right]]});
+  const parent = form.get("parent") || "";
+  const route = parent ? `${path(snapshot)}/supplements` : `${path(snapshot)}/handoffs`;
+  const body = parent
+    ? {parent, revision:snapshot.revision, memo:form.get("memo"), pairs:[[left,right]]}
+    : {revision:snapshot.revision, memo:form.get("memo"), pairs:[[left,right]]};
+  const packet = await api(route, body);
   if (selection.snapshot === snapshot) {
     const items = await api(`${path(snapshot)}/handoffs`);
-    if (selection.snapshot === snapshot) showHandoffs(items);
+    if (selection.snapshot === snapshot) {
+      showHandoffs(items);
+      const lineage = await api(`handoffs/${packet.digest}/lineage`);
+      showSupplementChain(packet, lineage);
+    }
   }
-  note(`交接件已封存 · ${packet.digest.slice(0, 12)}`);
+  note(`${parent ? "补交件" : "整包"}已封存 · ${packet.digest.slice(0, 12)}`);
 });
-onForm("verify", async form => {
+onForm("verify", async (form, submitter) => {
   const region = byId("verify-result");
   region.replaceChildren();
   let packet;
   try { packet = JSON.parse(await form.get("packet").text()); }
   catch { throw new Error("交接件须为有效的 JSON 文件"); }
-  const result = await api("verify", packet);
-  region.textContent = `复算一致 · ${result.folio} / 修订 ${result.revision} · ${result.digest.slice(0, 12)}`;
+  const action = submitter?.value === "archive" ? "archive/handoffs" : "verify";
+  try {
+    const result = action === "archive" ? await api(action, {packet}) : await api(action, packet);
+    showArchive(result, action === "archive");
+  } catch (error) {
+    if (error.reason) { showRefusal(error.message, error.reason); return; }
+    throw error;
+  }
 });
 
 runner(refresh)();
