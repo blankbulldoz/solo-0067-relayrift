@@ -9,6 +9,8 @@ class Chronology:
     def __init__(self, snapshot):
         nodes, edges = edge_set(snapshot)
         self.snapshot = snapshot
+        self.nodes = nodes
+        self.edges = edges
         self.events = {row["id"]: row for row in snapshot["facts"]["events"]}
         self.cycle = negative_cycle(nodes, edges)
         self.closure = None if self.cycle else Closure(nodes, edges)

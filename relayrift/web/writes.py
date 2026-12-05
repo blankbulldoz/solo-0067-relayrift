@@ -1,8 +1,10 @@
 from .. import catalog
+from ..chronology.analysis import Chronology
 from ..errors import Missing
 from ..records import folios, packets, revisions
 from ..records.snapshot import with_facts, with_hold
 from ..review.handoff import seal, verify
+from ..review.joint import JOINT_VIEWS, joint_impact, parse_selection
 from ..values import fields, integer, token
 
 
@@ -27,6 +29,13 @@ def write(database, parts, data):
         with database.writer() as db:
             packets.remember(db, packet)
         return packet
+    if action in JOINT_VIEWS:
+        fields(data, ("revision", "start", "end", "events"), optional=("limit",))
+        selected = parse_selection(data["events"])
+        with database.connection() as db:
+            snapshot = revisions.find(db, identity, integer(data["revision"], 1))
+        return joint_impact(Chronology(snapshot), integer(data["start"]), integer(data["end"]),
+                            selected, data.get("limit"))
     if action == "append":
         fields(data, ("expected", "facts"))
         def delta(snapshot):

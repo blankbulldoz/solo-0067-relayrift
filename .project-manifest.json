@@ -58,7 +58,7 @@
       "name": "值守对照",
       "path": "relayrift/review",
       "responsibilities": [
-        "窗口关系、修订对照和交接结论"
+        "窗口关系、联合计数与可行排布、修订对照和交接结论"
       ]
     },
     {
@@ -233,6 +233,27 @@
         "review"
       ],
       "verification": "python3 -m relayrift.inspection window"
+    },
+    {
+      "id": "joint-window",
+      "name": "同窗口联合计数与排布",
+      "entry": "GET /api/folios/{id}/joint-window?start&end&events",
+      "steps": [
+        "固定修订并载入整卷在用约束",
+        "对选定事件做三态带预算搜索求最少与最多条数",
+        "为每个极值生成满足全部证据的整数时间排布并逐条复算",
+        "网页卡片展示计数、证明状态、排布与矛盾环，JSON 同口径读取"
+      ],
+      "success": "断连钟域 0/8 对与跨域链路组在 [100,108) 均得 0/1，终点 108 排除，极值已证明且排布校验通过",
+      "failure": "矛盾卷返回原始负权环；搜索达可配置上限时 unproven 列明未证明极值",
+      "module_ids": [
+        "interface",
+        "records",
+        "closure",
+        "review",
+        "console"
+      ],
+      "verification": "python3 -m relayrift.inspection joint"
     },
     {
       "id": "compare",

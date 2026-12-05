@@ -42,6 +42,30 @@
         <div id="window-result" class="result" aria-live="polite"></div>
       </section>
     </div>
+    <section aria-labelledby="joint-title" class="sheet joint-sheet">
+      <div class="section-head">
+        <div><h2 id="joint-title">联合窗口计数 · 同一次可能时序</h2><p class="muted">选定修订与事件集合：在整卷仍参与证据共同成立的同一份排布里，看半开窗口 <code>[起点, 终点)</code> 内可同时出现的最少与最多条数；每个极值各附一份可复算的时间排布。</p></div>
+        <span id="joint-status" class="status" data-state="idle">待计算</span>
+      </div>
+      <form id="joint" class="joint-form">
+        <div class="joint-controls">
+          <label>窗口起点<input type="number" name="start" value="100" required></label>
+          <label>窗口终点<input type="number" name="end" value="108" required></label>
+          <label>搜索上限（约束检查次数）<input type="number" name="limit" value="2000" min="0" max="1000000" step="1" required></label>
+          <button type="submit" class="joint-run">计算最少 / 最多</button>
+        </div>
+        <div class="joint-pickbar">
+          <span class="muted">事件集合快捷选择</span>
+          <button type="button" class="quiet tiny" data-pick="iso">隔离钟域对 0 / 8</button>
+          <button type="button" class="quiet tiny" data-pick="cross">跨域链路组</button>
+          <button type="button" class="quiet tiny" data-pick="boundary">终点验收输入</button>
+          <button type="button" class="quiet tiny" data-pick="all">全选</button>
+          <button type="button" class="quiet tiny" data-pick="none">清空</button>
+        </div>
+        <div id="joint-events" class="joint-events" role="group" aria-label="选择参与联合计数的事件"></div>
+      </form>
+      <div id="joint-result" class="result joint-result" aria-live="polite"></div>
+    </section>
     <details class="sheet drawer" id="evidence-panel" open><summary>证据清单</summary><div id="evidence"></div></details>
     <details class="sheet drawer"><summary>修订对照</summary>
       <form id="compare" class="inline"><label>原修订<select name="old" required></select></label><label>对比修订<select name="new" required></select></label><button>对照所选事件</button></form>

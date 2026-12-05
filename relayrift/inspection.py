@@ -59,7 +59,7 @@ def instance(storage):
 def sample(operator):
     with urlopen(operator.root, timeout=8) as response:
         check("时岔" in response.read().decode(), "浏览器入口缺少工作区")
-    check(len(operator.call("demos")) == 2, "演习目录缺失")
+    check(len(operator.call("demos")) == 3, "演习目录缺失")
     check(operator.seed() == operator.seed(), "演习材料重载改变事实")
     check(len(operator.call("folios")) == 1, "演习材料重复登记成多卷")
 
@@ -173,8 +173,101 @@ def replay(operator, directory):
         check(recipient.call("folios") == [], "验收流程改变接受端事故事实")
 
 
+def joint(operator):
+    """联合窗口计数：断连钟域、跨域链路、终点边界、搜索上限与矛盾卷。"""
+    operator.call("demos/joint-window", {})
+    route = "folios/joint-window/joint-window"
+
+    isolated = operator.call(route, start=100, end=108, events="iso-zero,iso-eight")
+    check(isolated["status"] == "ready", "联合计数未就绪")
+    check((isolated["min_count"], isolated["max_count"]) == (0, 1),
+          f"断连钟域对极值应为 0/1：{isolated['min_count']}/{isolated['max_count']}")
+    check(isolated["min_proven"] and isolated["max_proven"], "断连钟域对极值未全部证明")
+    for ext in ("minimum", "maximum"):
+        arrangement = isolated[ext]["arrangement"]
+        check(arrangement["evidence_check"]["valid"], "极值排布未通过全部在用证据校验")
+        check(arrangement["count"] == sum(row["in_window"] for row in arrangement["selected"]),
+              "排布条数与逐事件判定不一致")
+    max_rows = {row["id"]: row for row in isolated["maximum"]["arrangement"]["selected"]}
+    check(max_rows["iso-zero"]["reference_time"] == 100 and max_rows["iso-zero"]["in_window"],
+          "最多排布未把本地 0 事件放在窗口起点 100")
+    check(max_rows["iso-eight"]["reference_time"] == 108
+          and max_rows["iso-eight"]["window_state"] == "out-after"
+          and max_rows["iso-eight"]["at_endpoint"],
+          "最多排布未让本地 8 事件恰好落在排除的终点 108")
+
+    cross = operator.call(route, start=100, end=108, events="cross-a,cross-b")
+    check((cross["min_count"], cross["max_count"]) == (0, 1),
+          f"跨域链路组极值应为 0/1：{cross['min_count']}/{cross['max_count']}")
+    check(cross["maximum"]["arrangement"]["evidence_check"]["valid"], "跨域组排布不满足在用证据")
+    pair_times = cross["maximum"]["arrangement"]["times"]
+    check(pair_times["cross-b"] - pair_times["cross-a"] == 8, "跨域链路间隔未在排布中成立")
+    check(cross["minimum"]["arrangement"]["evidence_check"]["valid"], "跨域组最少排布不成立")
+
+    endpoint = operator.call(route, start=100, end=108, events="end-tick")
+    check((endpoint["min_count"], endpoint["max_count"]) == (0, 0), "终点事件应被半开窗口排除")
+    end_row = endpoint["minimum"]["arrangement"]["selected"][0]
+    check(end_row["reference_time"] == 108 and end_row["window_state"] == "out-after",
+          "恰好落在窗口终点的验收输入未按终点外处理")
+    start_point = operator.call(route, start=100, end=108, events="start-tick")
+    check((start_point["min_count"], start_point["max_count"]) == (1, 1), "窗口起点应计入")
+    start_row = start_point["minimum"]["arrangement"]["selected"][0]
+    check(start_row["reference_time"] == 100 and start_row["in_window"], "窗口起点 100 未计入")
+    boundary = operator.call(route, start=100, end=108, events="start-tick,end-tick")
+    check((boundary["min_count"], boundary["max_count"]) == (1, 1), "起止边界组合计数异常")
+
+    capped = operator.call(route, start=100, end=108, events="iso-zero,iso-eight", limit=1)
+    check(capped["search"]["truncated"] and capped["search"]["checks"] <= 1, "搜索上限未生效")
+    check(bool(capped["unproven"]), "达到上限后未列明未证明极值")
+    check(capped["minimum"]["arrangement"]["evidence_check"]["valid"], "截断后给出的排布不成立")
+    capped_zero = operator.call(route, start=100, end=108, events="iso-zero,iso-eight", limit=0)
+    check(capped_zero["search"]["limit"] == 0 and capped_zero["search"]["truncated"],
+          "零上限未报告截断")
+    check(bool(capped_zero["unproven"]), "零上限时应声明未证明极值")
+    operator.call(route, start=100, end=108, events="end-tick", limit="abc", code=400)
+    operator.call(route, start=100, end=108, events="missing-event", code=400)
+    operator.call(route, start=100, end=108, code=400)
+
+    posted = operator.call("folios/joint-window/joint-window",
+                          {"revision": 1, "start": 100, "end": 108,
+                           "events": ["iso-zero", "iso-eight"]})
+    check((posted["min_count"], posted["max_count"]) == (0, 1), "POST 联合计数与 GET 不一致")
+
+    prompt_volume = {
+        "id": "prompt-isolated", "title": "提示词断连钟域验收",
+        "facts": {
+            "clocks": [{"id": "silent", "label": "不与参考钟相连"}],
+            "events": [
+                {"id": "a0", "clock": "silent", "label": "本地 0", "local": 0, "error": 0, "source": "验收"},
+                {"id": "a8", "clock": "silent", "label": "本地 8", "local": 8, "error": 0, "source": "验收"},
+            ],
+            "calibrations": [], "links": [],
+        },
+    }
+    operator.call("folios", prompt_volume)
+    prompt_result = operator.call("folios/prompt-isolated/joint-window",
+                                  start=100, end=108, events="a0,a8")
+    check((prompt_result["min_count"], prompt_result["max_count"]) == (0, 1),
+          "提示词原始场景的极值不是 0/1")
+    check(prompt_result["minimum"]["proven"] and prompt_result["maximum"]["proven"],
+          "提示词场景极值未证明")
+
+    operator.seed("split-chime")
+    conflict = operator.call("folios/split-chime/joint-window",
+                             revision=1, start=100, end=200, events="send,receive")
+    check(conflict["status"] == "conflict" and conflict["total"] < 0 and len(conflict["cycle"]) >= 3,
+          "矛盾卷的联合计数未返回原始矛盾环")
+    operator.call("folios/split-chime/hold",
+                  {"expected": 1, "kind": "links", "id": "relay-claim", "hold": True})
+    recovered = operator.call("folios/split-chime/joint-window",
+                              revision=2, start=140, end=147, events="send,receive")
+    check(recovered["status"] == "ready"
+          and (recovered["min_count"], recovered["max_count"]) == (2, 2),
+          "搁置矛盾证据后联合计数未恢复为可复核结果")
+
+
 INSPECTIONS = {"sample":sample,"intake":intake_check,"append":append,"switch":switching,"timeline":timeline,
-               "pair":pair,"conflict":conflict,"window":window,"compare":compare,"seal":seal,"download":download,"replay":replay}
+               "pair":pair,"conflict":conflict,"window":window,"joint":joint,"compare":compare,"seal":seal,"download":download,"replay":replay}
 
 
 def main():

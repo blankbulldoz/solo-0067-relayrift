@@ -1,0 +1,28 @@
+{
+  "id": "joint-window",
+  "title": "联合窗口计数验收",
+  "facts": {
+    "clocks": [
+      {"id": "silent", "label": "未接参考钟的隔离钟域"},
+      {"id": "east", "label": "东域采集器"},
+      {"id": "west", "label": "西域采集器"},
+      {"id": "mark", "label": "边界标记钟"}
+    ],
+    "events": [
+      {"id": "iso-zero", "clock": "silent", "label": "隔离域事件·本地0", "local": 0, "error": 0, "source": "隔离观测记录 / 本地计数 0"},
+      {"id": "iso-eight", "clock": "silent", "label": "隔离域事件·本地8", "local": 8, "error": 0, "source": "隔离观测记录 / 本地计数 8"},
+      {"id": "cross-a", "clock": "east", "label": "跨域链路候选甲", "local": 0, "error": 0, "source": "东域日志 / seq 11"},
+      {"id": "cross-b", "clock": "west", "label": "跨域链路候选乙", "local": 0, "error": 0, "source": "西域日志 / seq 22"},
+      {"id": "start-tick", "clock": "mark", "label": "窗口起点验收输入 100", "local": 100, "error": 0, "source": "参考钟直读 / 含起点"},
+      {"id": "end-tick", "clock": "mark", "label": "窗口终点验收输入 108", "local": 108, "error": 0, "source": "参考钟直读 / 终点排除"}
+    ],
+    "calibrations": [
+      {"id": "east-wide", "left": "ref", "right": "east", "low": 90, "high": 110, "source": "东域宽限校准回执"},
+      {"id": "west-wide", "left": "ref", "right": "west", "low": 90, "high": 110, "source": "西域宽限校准回执"},
+      {"id": "mark-anchor", "left": "ref", "right": "mark", "low": 0, "high": 0, "source": "边界标记钟与参考零点零偏差"}
+    ],
+    "links": [
+      {"id": "cross-gap-eight", "left": "cross-a", "right": "cross-b", "low": 8, "high": 8, "source": "跨钟域回流链路 / 固定间隔 8 毫秒"}
+    ]
+  }
+}

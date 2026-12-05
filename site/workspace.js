@@ -2,6 +2,7 @@ import {api, query} from "./transport.js";
 import {byId, node, options} from "./elements.js";
 import {drawTimeline} from "./plot.js";
 import {showEvidence} from "./evidence.js";
+import {populateJoint} from "./joint.js";
 import {showCompare, showHandoffs, showPair, showWindow} from "./results.js";
 
 const selection = {snapshot: null, reading: 0};
@@ -79,6 +80,7 @@ async function refresh(identity, number) {
     } finally { toggle.disabled = false; }
   }));
   showHandoffs(handoffs);
+  populateJoint(snapshot);
 }
 
 function onForm(id, action) {

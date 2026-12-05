@@ -50,6 +50,10 @@
       "command": "python3 -m relayrift.inspection window"
     },
     {
+      "workflow_id": "joint-window",
+      "command": "python3 -m relayrift.inspection joint"
+    },
+    {
       "workflow_id": "compare",
       "command": "python3 -m relayrift.inspection compare"
     },

@@ -14,7 +14,10 @@ export function showPair(data) {
 export function showWindow(data) {
   const region = byId("window-result");
   if (data.status === "conflict") {
-    region.replaceChildren(node("p", "证据冲突，窗口结论暂停。"));
+    const box = node("div", "", "conflict");
+    box.append(node("strong", `矛盾卷：约束形成 ${data.total ?? "?"} 毫秒的负权环，窗口结论暂停`));
+    if (data.cycle?.length) box.append(proofList(data.cycle));
+    region.replaceChildren(box);
     return;
   }
   const list = node("ul", "", "window-list");
