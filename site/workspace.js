@@ -2,6 +2,7 @@ import {api, query} from "./transport.js";
 import {byId, node, options} from "./elements.js";
 import {drawTimeline} from "./plot.js";
 import {showEvidence} from "./evidence.js";
+import {showSegments} from "./segments.js";
 import {showCompare, showHandoffs, showPair, showWindow} from "./results.js";
 
 const selection = {snapshot: null, reading: 0};
@@ -9,6 +10,14 @@ const folio = byId("folio"), revision = byId("revision");
 const compareForm = byId("compare"), pairForm = byId("pair");
 const formField = (form, name) => form.elements.namedItem(name);
 const path = (snapshot = selection.snapshot) => `folios/${snapshot.folio}`;
+
+const DEFAULT_PAIRS = {
+  "night-arc": ["queue", "degrade"],
+  "split-chime": ["send", "receive"],
+  "back-jump": ["tap-old", "tap-new"],
+  "segment-arrival": ["backlog-pre-37", "late-post-41"],
+  "segment-ambiguous": ["probe-a", "probe-b"],
+};
 
 function note(message = "", error = false) {
   const output = byId("notice");
@@ -49,8 +58,11 @@ async function refresh(identity, number) {
   if (!active) return;
   const selected = number ?? active.head;
   const where = `folios/${active.id}`;
-  const [snapshot, report, handoffs] = await Promise.all([
-    api(query(where, {revision:selected})), api(query(`${where}/timeline`, {revision:selected})), api(`${where}/handoffs`),
+  const [snapshot, report, handoffs, segments] = await Promise.all([
+    api(query(where, {revision:selected})),
+    api(query(`${where}/timeline`, {revision:selected})),
+    api(`${where}/handoffs`),
+    api(query(`${where}/segments`, {revision:selected})),
   ]);
   if (reading !== selection.reading) return;
   selection.snapshot = snapshot;
@@ -59,8 +71,9 @@ async function refresh(identity, number) {
   options(formField(compareForm,"old"), revisions, Math.max(1, snapshot.revision - 1));
   options(formField(compareForm,"new"), revisions, snapshot.revision);
   const rows = snapshot.facts.events.map(event => [event.id, event.label]);
-  options(formField(pairForm,"left"), rows, snapshot.folio === "night-arc" ? "queue" : rows[0]?.[0]);
-  options(formField(pairForm,"right"), rows, snapshot.folio === "night-arc" ? "degrade" : rows[1]?.[0]);
+  const [defaultLeft, defaultRight] = DEFAULT_PAIRS[snapshot.folio] ?? [rows[0]?.[0], rows[1]?.[0]];
+  options(formField(pairForm,"left"), rows, defaultLeft);
+  options(formField(pairForm,"right"), rows, defaultRight);
   const editable = snapshot.revision === active.head;
   byId("folio-title").textContent = snapshot.title;
   byId("case-summary").textContent = `${snapshot.facts.events.length} 条目击事件 · ${snapshot.held.length} 项证据已搁置${editable ? "" : " · 历史修订"}`;
@@ -71,6 +84,7 @@ async function refresh(identity, number) {
   }
   for (const id of ["pair-result", "window-result", "compare-result"]) byId(id).replaceChildren();
   drawTimeline(report, snapshot.facts);
+  showSegments(segments);
   showEvidence(snapshot, editable, runner(async (kind, id, hold, toggle) => {
     toggle.disabled = true;
     try {

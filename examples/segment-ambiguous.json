@@ -1,0 +1,33 @@
+{
+  "id": "segment-ambiguous",
+  "title": "归段歧义 · 序号缺失与校时未标段",
+  "facts": {
+    "clocks": [
+      {"id": "cell", "label": "拆装工位采集器"}
+    ],
+    "jumps": [
+      {"id": "cell-resync", "clock": "cell", "seq": 40,
+       "source": "工位主机重新校时回执：跳变起始采集序号 40（序号 40 归新段）"}
+    ],
+    "events": [
+      {"id": "probe-a", "clock": "cell", "label": "带序号的旧段同值观测",
+       "local": 840, "error": 0, "seq": 12,
+       "source": "工位日志 / 采集序号 12（seq<40，归 pre）"},
+      {"id": "probe-b", "clock": "cell", "label": "缺序号的同值回传观测",
+       "local": 840, "error": 0,
+       "source": "工位回传件缺少采集序号字段，无法直接归段"},
+      {"id": "probe-d", "clock": "cell", "label": "跳变起始序号观测",
+       "local": 100, "error": 0, "seq": 40,
+       "source": "重新校时后首条 / 采集序号 40（起始序号，归 post）"}
+    ],
+    "calibrations": [
+      {"id": "cell-anchor-bare", "left": "ref", "right": "cell",
+       "low": -300, "high": 300,
+       "source": "工位校时回执（材料只写钟域，未标明约束 pre 还是 post）"},
+      {"id": "cell-post-marked", "left": "ref", "right": "cell", "right_segment": "post",
+       "low": -50, "high": 50,
+       "source": "跳变后校时回执，明确约束 cell 的 post 段"}
+    ],
+    "links": []
+  }
+}

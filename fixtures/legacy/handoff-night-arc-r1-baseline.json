@@ -1,0 +1,236 @@
+{
+  "digest": "2afcdd02272a279f8f368238c061f3229ac4244c7f04a415c0f24038ee4ed38d",
+  "payload": {
+    "format": "relayrift-handoff/1",
+    "snapshot": {
+      "facts": {
+        "calibrations": [
+          {
+            "high": 60,
+            "id": "commit-delta",
+            "left": "rim",
+            "low": 45,
+            "right": "commit",
+            "source": "写入端校时记录"
+          },
+          {
+            "high": 6,
+            "id": "echo-anchor",
+            "left": "ref",
+            "low": -6,
+            "right": "echo",
+            "source": "回执参考校准"
+          },
+          {
+            "high": 4,
+            "id": "rim-anchor",
+            "left": "ref",
+            "low": -4,
+            "right": "rim",
+            "source": "入口参考校准"
+          }
+        ],
+        "clocks": [
+          {
+            "id": "commit",
+            "label": "写入节点"
+          },
+          {
+            "id": "echo",
+            "label": "回执节点"
+          },
+          {
+            "id": "rim",
+            "label": "边缘采集器"
+          },
+          {
+            "id": "watch",
+            "label": "隔离观测器"
+          }
+        ],
+        "events": [
+          {
+            "clock": "rim",
+            "error": 1,
+            "id": "admit",
+            "label": "入口接纳写入",
+            "local": 1000,
+            "source": "入口保留日志 / seq 71"
+          },
+          {
+            "clock": "commit",
+            "error": 1,
+            "id": "degrade",
+            "label": "写入策略降级",
+            "local": 964,
+            "source": "降级日志 / seq 310"
+          },
+          {
+            "clock": "watch",
+            "error": 0,
+            "id": "pulse",
+            "label": "观测器探针发出",
+            "local": 45,
+            "source": "离线观测记录 / seq 1"
+          },
+          {
+            "clock": "watch",
+            "error": 1,
+            "id": "pulse-end",
+            "label": "观测器探针结束",
+            "local": 54,
+            "source": "离线观测记录 / seq 2"
+          },
+          {
+            "clock": "commit",
+            "error": 2,
+            "id": "queue",
+            "label": "写入缓冲排队",
+            "local": 952,
+            "source": "写入记录 / seq 308"
+          },
+          {
+            "clock": "echo",
+            "error": 2,
+            "id": "reply",
+            "label": "第一条慢回执",
+            "local": 1030,
+            "source": "回执记录 / seq 76"
+          }
+        ],
+        "links": [
+          {
+            "high": 36,
+            "id": "ack-span",
+            "left": "queue",
+            "low": 8,
+            "right": "reply",
+            "source": "写入回执保留的持续时间"
+          },
+          {
+            "high": 9,
+            "id": "enqueue-pair",
+            "left": "admit",
+            "low": 0,
+            "right": "queue",
+            "source": "同一写入关联号的队列日志"
+          }
+        ]
+      },
+      "folio": "night-arc",
+      "held": [],
+      "revision": 1,
+      "title": "北廊写入抖动"
+    },
+    "snapshot_digest": "bd2e63a63490b8901d8d1656043cd856db3745aebecf07b0977bdef18fad193e",
+    "memo": "r005 兼容性基线：由初始基线代码（提交 18b2ca4）封存的旧版交接件",
+    "pairs": [
+      [
+        "queue",
+        "degrade"
+      ]
+    ],
+    "report": {
+      "status": "ready",
+      "events": [
+        {
+          "clock": "rim",
+          "error": 1,
+          "id": "admit",
+          "label": "入口接纳写入",
+          "local": 1000,
+          "source": "入口保留日志 / seq 71",
+          "min": 995,
+          "max": 1005
+        },
+        {
+          "clock": "commit",
+          "error": 1,
+          "id": "degrade",
+          "label": "写入策略降级",
+          "local": 964,
+          "source": "降级日志 / seq 310",
+          "min": 1004,
+          "max": 1029
+        },
+        {
+          "clock": "watch",
+          "error": 0,
+          "id": "pulse",
+          "label": "观测器探针发出",
+          "local": 45,
+          "source": "离线观测记录 / seq 1",
+          "min": null,
+          "max": null
+        },
+        {
+          "clock": "watch",
+          "error": 1,
+          "id": "pulse-end",
+          "label": "观测器探针结束",
+          "local": 54,
+          "source": "离线观测记录 / seq 2",
+          "min": null,
+          "max": null
+        },
+        {
+          "clock": "commit",
+          "error": 2,
+          "id": "queue",
+          "label": "写入缓冲排队",
+          "local": 952,
+          "source": "写入记录 / seq 308",
+          "min": 995,
+          "max": 1014
+        },
+        {
+          "clock": "echo",
+          "error": 2,
+          "id": "reply",
+          "label": "第一条慢回执",
+          "local": 1030,
+          "source": "回执记录 / seq 76",
+          "min": 1022,
+          "max": 1038
+        }
+      ]
+    },
+    "claims": [
+      {
+        "left": "queue",
+        "right": "degrade",
+        "status": "before",
+        "min": 9,
+        "max": 15,
+        "upper_proof": [
+          {
+            "from": "event/queue",
+            "to": "clock/commit",
+            "upper": -950,
+            "fact": "event/queue"
+          },
+          {
+            "from": "clock/commit",
+            "to": "event/degrade",
+            "upper": 965,
+            "fact": "event/degrade"
+          }
+        ],
+        "lower_proof": [
+          {
+            "from": "event/degrade",
+            "to": "clock/commit",
+            "upper": -963,
+            "fact": "event/degrade"
+          },
+          {
+            "from": "clock/commit",
+            "to": "event/queue",
+            "upper": 954,
+            "fact": "event/queue"
+          }
+        ]
+      }
+    ]
+  }
+}

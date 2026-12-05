@@ -3,10 +3,29 @@ import {bounds, byId, node, proofList, status} from "./elements.js";
 export function showPair(data) {
   const region = byId("pair-result");
   region.replaceChildren(node("h3", [status(data.status), bounds(data)].filter(Boolean).join(" · ")));
+  if (data.segments) {
+    const chips = node("div", "pair-segments");
+    for (const side of ["left", "right"]) {
+      const assignment = data.segments[side];
+      const phase = assignment.phase ?? "none";
+      const text = `${side === "left" ? "左" : "右"} · ${assignment.label} · seq ${
+        assignment.seq === null || assignment.seq === undefined ? "缺失" : assignment.seq
+      } · ${assignment.phase_text ?? "归段未定"}`;
+      chips.append(node("span", `seg-chip phase-${phase}`, text));
+    }
+    region.append(chips);
+  }
+  if (data.attribution === "unresolved") {
+    region.append(node("p", "pair-warning",
+      data.ambiguous_reason || "归段材料不足：当前范围可能只是假定同一偏移的本机毫秒对照。"));
+    for (const notice of data.notices ?? []) {
+      region.append(node("p", "pair-hint", `可操作提示 · ${notice.hint}`));
+    }
+  }
   for (const [key, label] of [["upper_proof", "时差上界依据"], ["lower_proof", "时差下界依据（反向）"]]) {
     if (!data[key]?.length) continue;
     const proof = node("details");
-    proof.append(node("summary", label), proofList(data[key]));
+    proof.append(node("summary", label), proofList(data[key], data.node_labels ?? {}));
     region.append(proof);
   }
 }
@@ -28,7 +47,11 @@ export function showWindow(data) {
 
 export function showCompare(data) {
   const region = byId("compare-result");
-  region.replaceChildren(...[data.before, data.after].map(change => node("p", `修订 ${change.revision} · ${status(change.status)} ${bounds(change)}`)));
+  region.replaceChildren(...[data.before, data.after].map(change => {
+    const line = node("p", `修订 ${change.revision} · ${status(change.status)} ${bounds(change)}`);
+    if (change.attribution === "unresolved") line.classList.add("pair-warning");
+    return line;
+  }));
   for (const [key, label] of [["added", "新增"], ["absent", "缺少"], ["held", "搁置"], ["restored", "恢复"]]) {
     if (data[key].length) region.append(node("p", `${label} · ${data[key].join("、")}`));
   }

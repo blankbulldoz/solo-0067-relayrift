@@ -1,0 +1,34 @@
+{
+  "jumps": [
+    {"id": "line-resync", "clock": "line", "seq": 40,
+     "source": "主机重新校时回执：采集序号 40 起本机毫秒向后跳变；序号 40 的观测归新段"}
+  ],
+  "events": [
+    {"id": "late-post-44", "clock": "line", "label": "迟到回传 · 新段过件",
+     "local": 210, "error": 0, "seq": 44,
+     "source": "迟到批次回传（先送达）/ 采集序号 44，按 seq≥40 归 post 新段"},
+    {"id": "backlog-pre-37", "clock": "line", "label": "断连积压补传 · 跳变前扫描",
+     "local": 700, "error": 1, "seq": 37,
+     "source": "断连积压日志补传（晚于新段事件送达）/ 采集序号 37，按 seq<40 归 pre 前段"},
+    {"id": "late-post-41", "clock": "line", "label": "迟到回传 · 新段首条",
+     "local": 95, "error": 0, "seq": 41,
+     "source": "迟到批次回传 / 采集序号 41，按 seq≥40 归 post 新段（J=40 本身归新段）"}
+  ],
+  "calibrations": [
+    {"id": "line-pre-anchor", "left": "ref", "right": "line", "right_segment": "pre",
+     "low": -120, "high": 120,
+     "source": "跳变前校时回执，标明约束 line 的 pre 段（seq<40）"},
+    {"id": "line-post-anchor", "left": "ref", "right": "line", "right_segment": "post",
+     "low": 2000, "high": 2400,
+     "source": "重新校时后比对回执，标明约束 line 的 post 段（seq≥40）"},
+    {"id": "line-jump-sync", "left": "line", "right": "line",
+     "left_segment": "pre", "right_segment": "post",
+     "low": 1900, "high": 2500,
+     "source": "重新校时记录：向后跳变对应的两段偏移差闭区间 [1900,2500] ms"}
+  ],
+  "links": [
+    {"id": "backlog-correlation", "left": "backlog-pre-37", "right": "late-post-41",
+     "low": 1500, "high": 2600,
+     "source": "分拣关联号跨段核对：积压扫描（pre）与新段首件（post）的参考跨度"}
+  ]
+}

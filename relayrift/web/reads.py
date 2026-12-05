@@ -3,6 +3,7 @@ from urllib.parse import parse_qs
 
 from .. import catalog
 from ..chronology.analysis import Chronology
+from ..chronology.segments import SegmentPlan
 from ..errors import InputError, Missing
 from ..records import folios, packets, revisions
 from ..review.compare import compare
@@ -57,6 +58,8 @@ def folio_view(db, identity, view, query):
     snapshot = revisions.find(db, identity, query_number(query, "revision", optional=True))
     if view == "snapshot":
         return snapshot
+    if view == "segments":
+        return SegmentPlan(snapshot["facts"], snapshot.get("held", [])).registry()
     if view not in {"timeline", "pair", "window"}:
         raise Missing("没有对应的卷视图")
     plan = Chronology(snapshot)

@@ -1,0 +1,628 @@
+[
+  {
+    "desk": "值班台",
+    "route": "ready",
+    "method": "GET",
+    "http": 200,
+    "ms": 2
+  },
+  {
+    "desk": "值班台",
+    "route": "demos",
+    "method": "GET",
+    "http": 200,
+    "ms": 0
+  },
+  {
+    "desk": "值班台",
+    "route": "folios",
+    "method": "POST",
+    "http": 200,
+    "ms": 17,
+    "request": {
+      "id": "night-arc",
+      "title": "北廊写入抖动",
+      "facts": {
+        "clocks": [
+          {
+            "id": "rim",
+            "label": "边缘采集器"
+          },
+          {
+            "id": "commit",
+            "label": "写入节点"
+          },
+          {
+            "id": "echo",
+            "label": "回执节点"
+          },
+          {
+            "id": "watch",
+            "label": "隔离观测器"
+          }
+        ],
+        "events": [
+          {
+            "id": "admit",
+            "clock": "rim",
+            "label": "入口接纳写入",
+            "local": 1000,
+            "error": 1,
+            "source": "入口保留日志 / seq 71"
+          },
+          {
+            "id": "queue",
+            "clock": "commit",
+            "label": "写入缓冲排队",
+            "local": 952,
+            "error": 2,
+            "source": "写入记录 / seq 308"
+          },
+          {
+            "id": "degrade",
+            "clock": "commit",
+            "label": "写入策略降级",
+            "local": 964,
+            "error": 1,
+            "source": "降级日志 / seq 310"
+          },
+          {
+            "id": "reply",
+            "clock": "echo",
+            "label": "第一条慢回执",
+            "local": 1030,
+            "error": 2,
+            "source": "回执记录 / seq 76"
+          },
+          {
+            "id": "pulse",
+            "clock": "watch",
+            "label": "观测器探针发出",
+            "local": 45,
+            "error": 0,
+            "source": "离线观测记录 / seq 1"
+          },
+          {
+            "id": "pulse-end",
+            "clock": "watch",
+            "label": "观测器探针结束",
+            "local": 54,
+            "error": 1,
+            "source": "离线观测记录 / seq 2"
+          }
+        ],
+        "calibrations": [
+          {
+            "id": "rim-anchor",
+            "left": "ref",
+            "right": "rim",
+            "low": -4,
+            "high": 4,
+            "source": "入口参考校准"
+          },
+          {
+            "id": "commit-delta",
+            "left": "rim",
+            "right": "commit",
+            "low": 45,
+            "high": 60,
+            "source": "写入端校时记录"
+          },
+          {
+            "id": "echo-anchor",
+            "left": "ref",
+            "right": "echo",
+            "low": -6,
+            "high": 6,
+            "source": "回执参考校准"
+          }
+        ],
+        "links": [
+          {
+            "id": "enqueue-pair",
+            "left": "admit",
+            "right": "queue",
+            "low": 0,
+            "high": 9,
+            "source": "同一写入关联号的队列日志"
+          },
+          {
+            "id": "ack-span",
+            "left": "queue",
+            "right": "reply",
+            "low": 8,
+            "high": 36,
+            "source": "写入回执保留的持续时间"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/night-arc?revision=1",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/night-arc/timeline?revision=1",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "verify",
+    "method": "POST",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "接班实例",
+    "route": "verify",
+    "method": "POST",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "接班实例",
+    "route": "folios",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios",
+    "method": "POST",
+    "http": 200,
+    "ms": 13,
+    "request": {
+      "id": "back-jump",
+      "title": "回跳双 840 · 卡口主机重新校时",
+      "facts": {
+        "clocks": [
+          {
+            "id": "gantry",
+            "label": "卡口采集主机（事故中重新校时）"
+          }
+        ],
+        "jumps": [
+          {
+            "id": "gantry-resync",
+            "clock": "gantry",
+            "seq": 20,
+            "source": "主机重新校时回执：采集序号 20 起本机毫秒向后跳变；按约定序号 20 的观测归新段"
+          }
+        ],
+        "events": [
+          {
+            "id": "tap-old",
+            "clock": "gantry",
+            "label": "跳变前过车打点 · 本机 840 ms",
+            "local": 840,
+            "error": 0,
+            "seq": 12,
+            "source": "卡口保留日志 / 采集序号 12（跳变起始 20 之前）"
+          },
+          {
+            "id": "tap-new",
+            "clock": "gantry",
+            "label": "跳变后首条过车打点 · 本机 840 ms",
+            "local": 840,
+            "error": 0,
+            "seq": 20,
+            "source": "重新校时后日志 / 采集序号 20（跳变起始序号，观测归新段）"
+          }
+        ],
+        "calibrations": [
+          {
+            "id": "gantry-pre-wide",
+            "left": "ref",
+            "right": "gantry",
+            "right_segment": "pre",
+            "low": -5000,
+            "high": 5000,
+            "source": "跳变前卫星粗校时回执（对称 ±5000 ms），明确约束 gantry 跳变前段 pre"
+          },
+          {
+            "id": "gantry-post-wide",
+            "left": "ref",
+            "right": "gantry",
+            "right_segment": "post",
+            "low": -5000,
+            "high": 5000,
+            "source": "跳变后卫星粗校时回执（对称 ±5000 ms），明确约束 gantry 跳变新段 post"
+          }
+        ],
+        "links": [
+          {
+            "id": "cross-840-order",
+            "left": "tap-old",
+            "right": "tap-new",
+            "low": 6000,
+            "high": 9000,
+            "source": "跨段关联核验：同一过车关联号经恢复链路核对，右事件参考时刻减左事件为 6000–9000 ms；独立于两台段的本机毫秒读数"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/back-jump/segments",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/back-jump/pair?left=tap-old&right=tap-new",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/back-jump/hold",
+    "method": "POST",
+    "http": 200,
+    "ms": 8,
+    "request": {
+      "expected": 1,
+      "kind": "links",
+      "id": "cross-840-order",
+      "hold": true
+    }
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/back-jump/pair?left=tap-old&right=tap-new",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/back-jump/hold",
+    "method": "POST",
+    "http": 200,
+    "ms": 7,
+    "request": {
+      "expected": 2,
+      "kind": "links",
+      "id": "cross-840-order",
+      "hold": false
+    }
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/back-jump/pair?left=tap-old&right=tap-new&revision=3",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/back-jump/handoffs",
+    "method": "POST",
+    "http": 200,
+    "ms": 7,
+    "request": {
+      "revision": 3,
+      "memo": "r005 双840跨段链路交接",
+      "pairs": [
+        [
+          "tap-old",
+          "tap-new"
+        ]
+      ]
+    }
+  },
+  {
+    "desk": "接班实例",
+    "route": "verify",
+    "method": "POST",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/back-jump/handoffs",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "handoffs/b0e178a804583e299b16333392f36d3a91752ef6a7baaf79a161de7ab52264b4",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios",
+    "method": "POST",
+    "http": 200,
+    "ms": 6,
+    "request": {
+      "id": "segment-arrival",
+      "title": "跳变与迟到归段 · 分拣线补传（修订 1 基线）",
+      "facts": {
+        "clocks": [
+          {
+            "id": "line",
+            "label": "分拣线采集器"
+          }
+        ],
+        "events": [
+          {
+            "id": "pick-07",
+            "clock": "line",
+            "label": "首件分拣打点",
+            "local": 120,
+            "error": 0,
+            "seq": 7,
+            "source": "分拣线日志 / 采集序号 7（首批回传）"
+          },
+          {
+            "id": "scan-18",
+            "clock": "line",
+            "label": "扫描核对打点",
+            "local": 480,
+            "error": 1,
+            "seq": 18,
+            "source": "分拣线日志 / 采集序号 18（首批回传）"
+          }
+        ],
+        "calibrations": [
+          {
+            "id": "line-anchor",
+            "left": "ref",
+            "right": "line",
+            "low": -20,
+            "high": 20,
+            "source": "首次校时回执（登记时尚无跳变证据，未标明约束段）"
+          }
+        ],
+        "links": []
+      }
+    }
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/segment-arrival/segments?revision=1",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/segment-arrival/pair?left=pick-07&right=scan-18&revision=1",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/segment-arrival/append",
+    "method": "POST",
+    "http": 200,
+    "ms": 7,
+    "request": {
+      "expected": 1,
+      "facts": {
+        "jumps": [
+          {
+            "id": "line-resync",
+            "clock": "line",
+            "seq": 40,
+            "source": "主机重新校时回执：采集序号 40 起本机毫秒向后跳变；序号 40 的观测归新段"
+          }
+        ],
+        "events": [
+          {
+            "id": "late-post-44",
+            "clock": "line",
+            "label": "迟到回传 · 新段过件",
+            "local": 210,
+            "error": 0,
+            "seq": 44,
+            "source": "迟到批次回传（先送达）/ 采集序号 44，按 seq≥40 归 post 新段"
+          },
+          {
+            "id": "backlog-pre-37",
+            "clock": "line",
+            "label": "断连积压补传 · 跳变前扫描",
+            "local": 700,
+            "error": 1,
+            "seq": 37,
+            "source": "断连积压日志补传（晚于新段事件送达）/ 采集序号 37，按 seq<40 归 pre 前段"
+          },
+          {
+            "id": "late-post-41",
+            "clock": "line",
+            "label": "迟到回传 · 新段首条",
+            "local": 95,
+            "error": 0,
+            "seq": 41,
+            "source": "迟到批次回传 / 采集序号 41，按 seq≥40 归 post 新段（J=40 本身归新段）"
+          }
+        ],
+        "calibrations": [
+          {
+            "id": "line-pre-anchor",
+            "left": "ref",
+            "right": "line",
+            "right_segment": "pre",
+            "low": -120,
+            "high": 120,
+            "source": "跳变前校时回执，标明约束 line 的 pre 段（seq<40）"
+          },
+          {
+            "id": "line-post-anchor",
+            "left": "ref",
+            "right": "line",
+            "right_segment": "post",
+            "low": 2000,
+            "high": 2400,
+            "source": "重新校时后比对回执，标明约束 line 的 post 段（seq≥40）"
+          },
+          {
+            "id": "line-jump-sync",
+            "left": "line",
+            "right": "line",
+            "left_segment": "pre",
+            "right_segment": "post",
+            "low": 1900,
+            "high": 2500,
+            "source": "重新校时记录：向后跳变对应的两段偏移差闭区间 [1900,2500] ms"
+          }
+        ],
+        "links": [
+          {
+            "id": "backlog-correlation",
+            "left": "backlog-pre-37",
+            "right": "late-post-41",
+            "low": 1500,
+            "high": 2600,
+            "source": "分拣关联号跨段核对：积压扫描（pre）与新段首件（post）的参考跨度"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/segment-arrival/segments?revision=2",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/segment-arrival/pair?left=backlog-pre-37&right=late-post-41&revision=2",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/segment-arrival/hold",
+    "method": "POST",
+    "http": 200,
+    "ms": 8,
+    "request": {
+      "expected": 2,
+      "kind": "calibrations",
+      "id": "line-anchor",
+      "hold": true
+    }
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/segment-arrival/segments?revision=3",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/segment-arrival/compare?old=1&new=3&left=backlog-pre-37&right=late-post-41",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios",
+    "method": "POST",
+    "http": 200,
+    "ms": 6,
+    "request": {
+      "id": "segment-ambiguous",
+      "title": "归段歧义 · 序号缺失与校时未标段",
+      "facts": {
+        "clocks": [
+          {
+            "id": "cell",
+            "label": "拆装工位采集器"
+          }
+        ],
+        "jumps": [
+          {
+            "id": "cell-resync",
+            "clock": "cell",
+            "seq": 40,
+            "source": "工位主机重新校时回执：跳变起始采集序号 40（序号 40 归新段）"
+          }
+        ],
+        "events": [
+          {
+            "id": "probe-a",
+            "clock": "cell",
+            "label": "带序号的旧段同值观测",
+            "local": 840,
+            "error": 0,
+            "seq": 12,
+            "source": "工位日志 / 采集序号 12（seq<40，归 pre）"
+          },
+          {
+            "id": "probe-b",
+            "clock": "cell",
+            "label": "缺序号的同值回传观测",
+            "local": 840,
+            "error": 0,
+            "source": "工位回传件缺少采集序号字段，无法直接归段"
+          },
+          {
+            "id": "probe-d",
+            "clock": "cell",
+            "label": "跳变起始序号观测",
+            "local": 100,
+            "error": 0,
+            "seq": 40,
+            "source": "重新校时后首条 / 采集序号 40（起始序号，归 post）"
+          }
+        ],
+        "calibrations": [
+          {
+            "id": "cell-anchor-bare",
+            "left": "ref",
+            "right": "cell",
+            "low": -300,
+            "high": 300,
+            "source": "工位校时回执（材料只写钟域，未标明约束 pre 还是 post）"
+          },
+          {
+            "id": "cell-post-marked",
+            "left": "ref",
+            "right": "cell",
+            "right_segment": "post",
+            "low": -50,
+            "high": 50,
+            "source": "跳变后校时回执，明确约束 cell 的 post 段"
+          }
+        ],
+        "links": []
+      }
+    }
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/segment-ambiguous/segments",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  },
+  {
+    "desk": "值班台",
+    "route": "folios/segment-ambiguous/pair?left=probe-a&right=probe-b",
+    "method": "GET",
+    "http": 200,
+    "ms": 1
+  }
+]

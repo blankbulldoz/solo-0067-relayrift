@@ -1,0 +1,34 @@
+{
+  "id": "back-jump",
+  "title": "回跳双 840 · 卡口主机重新校时",
+  "facts": {
+    "clocks": [
+      {"id": "gantry", "label": "卡口采集主机（事故中重新校时）"}
+    ],
+    "jumps": [
+      {"id": "gantry-resync", "clock": "gantry", "seq": 20,
+       "source": "主机重新校时回执：采集序号 20 起本机毫秒向后跳变；按约定序号 20 的观测归新段"}
+    ],
+    "events": [
+      {"id": "tap-old", "clock": "gantry", "label": "跳变前过车打点 · 本机 840 ms",
+       "local": 840, "error": 0, "seq": 12,
+       "source": "卡口保留日志 / 采集序号 12（跳变起始 20 之前）"},
+      {"id": "tap-new", "clock": "gantry", "label": "跳变后首条过车打点 · 本机 840 ms",
+       "local": 840, "error": 0, "seq": 20,
+       "source": "重新校时后日志 / 采集序号 20（跳变起始序号，观测归新段）"}
+    ],
+    "calibrations": [
+      {"id": "gantry-pre-wide", "left": "ref", "right": "gantry", "right_segment": "pre",
+       "low": -5000, "high": 5000,
+       "source": "跳变前卫星粗校时回执（对称 ±5000 ms），明确约束 gantry 跳变前段 pre"},
+      {"id": "gantry-post-wide", "left": "ref", "right": "gantry", "right_segment": "post",
+       "low": -5000, "high": 5000,
+       "source": "跳变后卫星粗校时回执（对称 ±5000 ms），明确约束 gantry 跳变新段 post"}
+    ],
+    "links": [
+      {"id": "cross-840-order", "left": "tap-old", "right": "tap-new",
+       "low": 6000, "high": 9000,
+       "source": "跨段关联核验：同一过车关联号经恢复链路核对，右事件参考时刻减左事件为 6000–9000 ms；独立于两台段的本机毫秒读数"}
+    ]
+  }
+}

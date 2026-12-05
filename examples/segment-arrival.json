@@ -1,0 +1,23 @@
+{
+  "id": "segment-arrival",
+  "title": "跳变与迟到归段 · 分拣线补传（修订 1 基线）",
+  "facts": {
+    "clocks": [
+      {"id": "line", "label": "分拣线采集器"}
+    ],
+    "events": [
+      {"id": "pick-07", "clock": "line", "label": "首件分拣打点",
+       "local": 120, "error": 0, "seq": 7,
+       "source": "分拣线日志 / 采集序号 7（首批回传）"},
+      {"id": "scan-18", "clock": "line", "label": "扫描核对打点",
+       "local": 480, "error": 1, "seq": 18,
+       "source": "分拣线日志 / 采集序号 18（首批回传）"}
+    ],
+    "calibrations": [
+      {"id": "line-anchor", "left": "ref", "right": "line",
+       "low": -20, "high": 20,
+       "source": "首次校时回执（登记时尚无跳变证据，未标明约束段）"}
+    ],
+    "links": []
+  }
+}

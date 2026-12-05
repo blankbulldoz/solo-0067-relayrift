@@ -30,6 +30,10 @@
       <div class="section-head"><div><h2 id="timeline-label">参考时序</h2><p class="muted">时间相对于事故参考零点，单位为毫秒。</p></div><span id="timeline-status" class="status">待开启</span></div>
       <div id="timeline" class="timeline"><p class="empty">选择复盘卷，或载入演习样本开始检查。</p></div>
     </section>
+    <section aria-labelledby="segments-label" class="sheet" id="segments-panel" hidden>
+      <div class="section-head"><div><h2 id="segments-label">采集段与归段判定</h2><p class="muted">同一钟域内按采集序号与跳变起始序号分段；起始序号 J 的观测归新段（seq≥J → post，seq&lt;J → pre）。</p></div><span id="segments-status" class="status">整域单段</span></div>
+      <div id="segments" class="segments-body"></div>
+    </section>
     <div class="review-grid">
       <section aria-labelledby="pair-title" class="sheet">
         <div class="section-head"><h2 id="pair-title">事件对照</h2><span class="muted">时差 = 右事件 − 左事件</span></div>

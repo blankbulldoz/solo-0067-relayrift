@@ -18,7 +18,9 @@ export function drawTimeline(report, facts) {
   const badge = byId("timeline-status");
   panel.replaceChildren();
   badge.dataset.state = report.status;
-  badge.textContent = report.status === "conflict" ? "证据冲突" : "可复核";
+  badge.textContent = report.status === "conflict" ? "证据冲突"
+    : (report.notices?.length ? `可复核 · ${report.notices.length} 条归段提示` : "可复核");
+  if (report.notices?.length) badge.dataset.state = "warning";
   if (report.status === "conflict") {
     const warning = node("div", "", "conflict");
     warning.append(node("strong", `约束形成 ${report.total} 毫秒的矛盾环`), proofList(report.cycle));
@@ -43,7 +45,14 @@ export function drawTimeline(report, facts) {
   for (const row of events) {
     const line = node("div", "", "chrono-row");
     const name = node("div");
-    name.append(node("span", row.label, "event-name"), node("span", clocks.get(row.clock), "event-clock"));
+    const clockLabel = clocks.get(row.clock) ?? row.clock;
+    let subLabel = clockLabel;
+    if (row.phase && row.phase !== "main") {
+      subLabel = `${clockLabel} · ${row.phase_text ?? row.phase} · 采集序号 ${row.seq ?? "—"}`;
+    } else if (row.seq !== null && row.seq !== undefined) {
+      subLabel = `${clockLabel} · 采集序号 ${row.seq}`;
+    }
+    name.append(node("span", row.label, "event-name"), node("span", subLabel, "event-clock"));
     const range = row.min === null && row.max === null ? "未锚定" : bounds(row);
     line.append(name, rail(row, min, max), node("span", range, "chrono-range"));
     board.append(line);

@@ -21,7 +21,7 @@ def checked_snapshot(value):
 
 
 def allowed_holds(facts):
-    return {f"{kind}/{row['id']}" for kind in SWITCHABLE for row in facts[kind]}
+    return {f"{kind}/{row['id']}" for kind in SWITCHABLE for row in facts.get(kind, [])}
 
 
 def with_facts(snapshot, incoming):

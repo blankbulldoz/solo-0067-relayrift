@@ -76,6 +76,14 @@
       "responsibilities": [
         "同一修订的证据与裁决、可见采集来源"
       ]
+    },
+    {
+      "id": "segments",
+      "name": "采集段归段",
+      "path": "relayrift/chronology/segments.py",
+      "responsibilities": [
+        "同钟域跳变分段、序号归段规则、歧义提示与段节点标签"
+      ]
     }
   ],
   "workflows": [
@@ -315,6 +323,46 @@
         "review"
       ],
       "verification": "python3 -m relayrift.inspection replay"
+    },
+    {
+      "id": "segments",
+      "name": "回跳采集段核对",
+      "entry": "工作台采集段面板 / GET /api/folios/{id}/segments",
+      "steps": [
+        "导入带 seq 与 jumps 的新材料",
+        "按跳变起始序号归段",
+        "跨段链路核对双 840 事件",
+        "追加乱序迟到材料并处置歧义提示"
+      ],
+      "success": "双 840 由跨段链路约束先后，时差证明定位到具体采集段",
+      "failure": "缺序号或未标段时返回可操作提示且不出具虚假先后",
+      "module_ids": [
+        "intake",
+        "constraints",
+        "closure",
+        "console"
+      ],
+      "verification": "python3 -m relayrift.inspection segments"
+    },
+    {
+      "id": "legacy-compat",
+      "name": "旧卷与旧交接件兼容",
+      "entry": "POST /api/verify + fixtures/legacy",
+      "steps": [
+        "导入基线旧卷",
+        "比对修订快照与旧封存件",
+        "本实例与独立实例复验"
+      ],
+      "success": "旧快照逐键一致且旧交接件摘要与结论原样复算",
+      "failure": "旧件规范化或复算不一致",
+      "module_ids": [
+        "wire",
+        "intake",
+        "records",
+        "review",
+        "interface"
+      ],
+      "verification": "python3 -m relayrift.inspection legacy"
     }
   ],
   "complexity": {
