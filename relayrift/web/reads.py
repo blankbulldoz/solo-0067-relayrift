@@ -5,6 +5,7 @@ from .. import catalog
 from ..chronology.analysis import Chronology
 from ..errors import InputError, Missing
 from ..records import folios, packets, revisions
+from ..planning.handoff import from_folio
 from ..review.compare import compare
 from ..review.windows import impact
 from ..values import integer, token
@@ -26,8 +27,25 @@ def id_param(query, key):
     return token(values[0])
 
 
+def drill_report():
+    from ..planning.drills import drill
+    return drill()
+
+
+def swarm_report(search):
+    from ..planning.handoff import swarm
+    query = parse_qs(search, keep_blank_values=True, max_num_fields=16)
+    budget = query_number(query, "budget", optional=True)
+    limit = query_number(query, "limit", optional=True)
+    return swarm(budget, limit=limit)
+
+
 def read(database, parts, search):
     query = parse_qs(search, keep_blank_values=True, max_num_fields=16)
+    if parts == ["drill"]:
+        return drill_report()
+    if parts == ["swarm"]:
+        return swarm_report(search)
     if parts == ["ready"]:
         with database.connection() as db:
             db.execute("SELECT head FROM folios LIMIT 1").fetchone()
@@ -54,6 +72,12 @@ def folio_view(db, identity, view, query):
     if view == "handoffs":
         revisions.head(db, identity)
         return packets.list_for(db, identity)
+    if view == "plan":
+        budget = query_number(query, "budget")
+        disputed = [value.split("~") for value in query.get("dispute", [])]
+        limit = query_number(query, "limit", optional=True)
+        return from_folio(db, identity, query_number(query, "revision", optional=True),
+                          budget, disputed, limit=limit)
     snapshot = revisions.find(db, identity, query_number(query, "revision", optional=True))
     if view == "snapshot":
         return snapshot

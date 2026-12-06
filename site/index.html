@@ -42,6 +42,17 @@
         <div id="window-result" class="result" aria-live="polite"></div>
       </section>
     </div>
+    <section aria-labelledby="plan-title" class="sheet" id="plan-panel">
+      <div class="section-head"><div><h2 id="plan-title">采证计划</h2><p class="muted">固定修订、预算内的探针组合；先比可保证解决的争议条数，再比花费。</p></div><span id="plan-status" class="status" data-state="idle">未计算</span></div>
+      <form id="plan" class="inline">
+        <label>采集预算<input type="number" name="budget" min="0" value="5" required></label>
+        <label>待分辨争议<textarea name="disputes" rows="2" required placeholder="每行一对事件：左~右"></textarea></label>
+        <button>计算计划</button>
+        <label class="check"><input type="checkbox" name="preview"> 先出预览（限 2000 组）</label>
+        <button type="button" id="plan-swarm" class="quiet">试用演习卷</button>
+      </form>
+      <div id="plan-result" class="result" aria-live="polite"></div>
+    </section>
     <details class="sheet drawer" id="evidence-panel" open><summary>证据清单</summary><div id="evidence"></div></details>
     <details class="sheet drawer"><summary>修订对照</summary>
       <form id="compare" class="inline"><label>原修订<select name="old" required></select></label><label>对比修订<select name="new" required></select></label><button>对照所选事件</button></form>

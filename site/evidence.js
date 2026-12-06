@@ -2,6 +2,7 @@ import {byId, node} from "./elements.js";
 
 export function showEvidence(snapshot, editable, onHold) {
   const section = byId("evidence");
+  const probeRows = snapshot.facts.probes ?? [];
   const descriptors = [["calibrations", "校时"], ["links", "链路"]];
   const clocks = new Map(snapshot.facts.clocks.map(item => [item.id, item.label]));
   clocks.set("ref", "参考零点");
@@ -34,5 +35,31 @@ export function showEvidence(snapshot, editable, onHold) {
     }
   }
   wrapper.append(table);
-  section.replaceChildren(body.childElementCount ? wrapper : node("p", "本卷暂无可搁置证据。", "empty"));
+  const blocks = [];
+  if (body.childElementCount) blocks.push(wrapper);
+  if (probeRows.length) {
+    const probeWrap = node("div", "", "evidence-wrap");
+    const probeTable = node("table", "", "evidence-table");
+    const head = node("thead"), headings = node("tr"), probeBody = node("tbody");
+    for (const name of ["候选探针", "测量差值", "花费", "回包档位（毫秒）", "来源"]) headings.append(node("th", name));
+    head.append(headings);
+    probeTable.append(head, probeBody);
+    for (const row of probeRows) {
+      const tr = node("tr");
+      tr.append(node("td", row.id), node("td", `${clocks.get(row.left) ?? row.left} → ${clocks.get(row.right) ?? row.right}`),
+        node("td", String(row.cost)), node("td", tiersText(row.tiers)), node("td", row.source));
+      probeBody.append(tr);
+    }
+    probeWrap.append(probeTable);
+    blocks.push(node("p", "候选探针（交界整数只归属下侧一档；首末档无界，表达超出测量范围）：", "muted"), probeWrap);
+  }
+  section.replaceChildren(...(blocks.length ? blocks : [node("p", "本卷暂无可搁置证据或候选探针。", "empty")]));
+}
+
+function tiersText(tiers) {
+  return tiers.map((entry) => {
+    const low = entry.low === null ? "−∞" : entry.low;
+    const high = entry.high === null ? "+∞" : entry.high;
+    return `${entry.code} [${low}, ${high}]`;
+  }).join("；");
 }

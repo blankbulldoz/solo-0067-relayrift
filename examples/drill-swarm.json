@@ -1,0 +1,826 @@
+{
+  "id": "drill-swarm",
+  "title": "演习 · 十八探针接力",
+  "facts": {
+    "clocks": [
+      {
+        "id": "a",
+        "label": "关联钟域 A"
+      },
+      {
+        "id": "b",
+        "label": "关联钟域 B"
+      },
+      {
+        "id": "c",
+        "label": "关联钟域 C"
+      },
+      {
+        "id": "f",
+        "label": "独立链路 F"
+      },
+      {
+        "id": "g",
+        "label": "独立链路 G"
+      },
+      {
+        "id": "h",
+        "label": "独立链路 H"
+      },
+      {
+        "id": "i",
+        "label": "独立链路 I"
+      },
+      {
+        "id": "j",
+        "label": "独立链路 J"
+      },
+      {
+        "id": "k",
+        "label": "独立链路 K"
+      }
+    ],
+    "events": [
+      {
+        "id": "av",
+        "clock": "a",
+        "label": "A 事件",
+        "local": 0,
+        "error": 0,
+        "source": "采集 / a 钟域"
+      },
+      {
+        "id": "bv",
+        "clock": "b",
+        "label": "B 事件",
+        "local": 0,
+        "error": 0,
+        "source": "采集 / b 钟域"
+      },
+      {
+        "id": "cv0",
+        "clock": "c",
+        "label": "C 事件 0",
+        "local": 0,
+        "error": 0,
+        "source": "采集 / c 钟域"
+      },
+      {
+        "id": "cvp",
+        "clock": "c",
+        "label": "C 事件 +1",
+        "local": 1,
+        "error": 0,
+        "source": "采集 / c 钟域"
+      },
+      {
+        "id": "cvm",
+        "clock": "c",
+        "label": "C 事件 −1",
+        "local": -1,
+        "error": 0,
+        "source": "采集 / c 钟域"
+      },
+      {
+        "id": "cvp2",
+        "clock": "c",
+        "label": "C 事件 +2",
+        "local": 2,
+        "error": 0,
+        "source": "采集 / c 钟域"
+      },
+      {
+        "id": "f0",
+        "clock": "f",
+        "label": "F 事件",
+        "local": 0,
+        "error": 0,
+        "source": "采集 / f 钟域"
+      },
+      {
+        "id": "gp",
+        "clock": "g",
+        "label": "G 事件 +1",
+        "local": 1,
+        "error": 0,
+        "source": "采集 / g 钟域"
+      },
+      {
+        "id": "gm",
+        "clock": "g",
+        "label": "G 事件 −1",
+        "local": -1,
+        "error": 0,
+        "source": "采集 / g 钟域"
+      },
+      {
+        "id": "h0",
+        "clock": "h",
+        "label": "H 事件",
+        "local": 0,
+        "error": 0,
+        "source": "采集 / h 钟域"
+      },
+      {
+        "id": "ip",
+        "clock": "i",
+        "label": "I 事件 +1",
+        "local": 1,
+        "error": 0,
+        "source": "采集 / i 钟域"
+      },
+      {
+        "id": "im",
+        "clock": "i",
+        "label": "I 事件 −1",
+        "local": -1,
+        "error": 0,
+        "source": "采集 / i 钟域"
+      },
+      {
+        "id": "j0",
+        "clock": "j",
+        "label": "J 事件",
+        "local": 0,
+        "error": 0,
+        "source": "采集 / j 钟域"
+      },
+      {
+        "id": "kp",
+        "clock": "k",
+        "label": "K 事件 +1",
+        "local": 1,
+        "error": 0,
+        "source": "采集 / k 钟域"
+      },
+      {
+        "id": "km",
+        "clock": "k",
+        "label": "K 事件 −1",
+        "local": -1,
+        "error": 0,
+        "source": "采集 / k 钟域"
+      }
+    ],
+    "calibrations": [
+      {
+        "id": "a-b",
+        "left": "a",
+        "right": "b",
+        "low": -1,
+        "high": 1,
+        "source": "关联链路既有证据"
+      },
+      {
+        "id": "b-c",
+        "left": "b",
+        "right": "c",
+        "low": -1,
+        "high": 1,
+        "source": "关联链路既有证据"
+      },
+      {
+        "id": "a-c",
+        "left": "a",
+        "right": "c",
+        "low": -2,
+        "high": 2,
+        "source": "关联链路既有证据"
+      },
+      {
+        "id": "f-g",
+        "left": "f",
+        "right": "g",
+        "low": -2,
+        "high": 2,
+        "source": "独立链路既有证据"
+      },
+      {
+        "id": "h-i",
+        "left": "h",
+        "right": "i",
+        "low": -2,
+        "high": 2,
+        "source": "独立链路既有证据"
+      },
+      {
+        "id": "j-k",
+        "left": "j",
+        "right": "k",
+        "low": -2,
+        "high": 2,
+        "source": "独立链路既有证据"
+      }
+    ],
+    "links": [],
+    "probes": [
+      {
+        "id": "r01-ab",
+        "left": "a",
+        "right": "b",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-3",
+            "low": null,
+            "high": -3
+          },
+          {
+            "code": "-2",
+            "low": -2,
+            "high": -2
+          },
+          {
+            "code": "-1",
+            "low": -1,
+            "high": -1
+          },
+          {
+            "code": "0",
+            "low": 0,
+            "high": 0
+          },
+          {
+            "code": "1",
+            "low": 1,
+            "high": 1
+          },
+          {
+            "code": "≥2",
+            "low": 2,
+            "high": null
+          }
+        ],
+        "source": "关联探针 a-b"
+      },
+      {
+        "id": "r02-ab",
+        "left": "a",
+        "right": "b",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-2",
+            "low": null,
+            "high": -2
+          },
+          {
+            "code": "-1..1",
+            "low": -1,
+            "high": 1
+          },
+          {
+            "code": "2..3",
+            "low": 2,
+            "high": 3
+          },
+          {
+            "code": "≥4",
+            "low": 4,
+            "high": null
+          }
+        ],
+        "source": "关联探针 a-b"
+      },
+      {
+        "id": "r03-ab",
+        "left": "a",
+        "right": "b",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-2",
+            "low": null,
+            "high": -2
+          },
+          {
+            "code": "-1",
+            "low": -1,
+            "high": -1
+          },
+          {
+            "code": "0..1",
+            "low": 0,
+            "high": 1
+          },
+          {
+            "code": "2..3",
+            "low": 2,
+            "high": 3
+          },
+          {
+            "code": "≥4",
+            "low": 4,
+            "high": null
+          }
+        ],
+        "source": "关联探针 a-b"
+      },
+      {
+        "id": "r04-bc",
+        "left": "b",
+        "right": "c",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-3",
+            "low": null,
+            "high": -3
+          },
+          {
+            "code": "-2",
+            "low": -2,
+            "high": -2
+          },
+          {
+            "code": "-1",
+            "low": -1,
+            "high": -1
+          },
+          {
+            "code": "0",
+            "low": 0,
+            "high": 0
+          },
+          {
+            "code": "1",
+            "low": 1,
+            "high": 1
+          },
+          {
+            "code": "≥2",
+            "low": 2,
+            "high": null
+          }
+        ],
+        "source": "关联探针 b-c"
+      },
+      {
+        "id": "r05-bc",
+        "left": "b",
+        "right": "c",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-2",
+            "low": null,
+            "high": -2
+          },
+          {
+            "code": "-1..1",
+            "low": -1,
+            "high": 1
+          },
+          {
+            "code": "2..3",
+            "low": 2,
+            "high": 3
+          },
+          {
+            "code": "≥4",
+            "low": 4,
+            "high": null
+          }
+        ],
+        "source": "关联探针 b-c"
+      },
+      {
+        "id": "r06-bc",
+        "left": "b",
+        "right": "c",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-3",
+            "low": null,
+            "high": -3
+          },
+          {
+            "code": "-2..2",
+            "low": -2,
+            "high": 2
+          },
+          {
+            "code": "3..5",
+            "low": 3,
+            "high": 5
+          },
+          {
+            "code": "≥6",
+            "low": 6,
+            "high": null
+          }
+        ],
+        "source": "关联探针 b-c"
+      },
+      {
+        "id": "r07-ac",
+        "left": "a",
+        "right": "c",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-3",
+            "low": null,
+            "high": -3
+          },
+          {
+            "code": "-2",
+            "low": -2,
+            "high": -2
+          },
+          {
+            "code": "-1",
+            "low": -1,
+            "high": -1
+          },
+          {
+            "code": "0",
+            "low": 0,
+            "high": 0
+          },
+          {
+            "code": "1",
+            "low": 1,
+            "high": 1
+          },
+          {
+            "code": "≥2",
+            "low": 2,
+            "high": null
+          }
+        ],
+        "source": "关联探针 a-c"
+      },
+      {
+        "id": "r08-ac",
+        "left": "a",
+        "right": "c",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-2",
+            "low": null,
+            "high": -2
+          },
+          {
+            "code": "-1..1",
+            "low": -1,
+            "high": 1
+          },
+          {
+            "code": "2..3",
+            "low": 2,
+            "high": 3
+          },
+          {
+            "code": "≥4",
+            "low": 4,
+            "high": null
+          }
+        ],
+        "source": "关联探针 a-c"
+      },
+      {
+        "id": "r09-ac",
+        "left": "a",
+        "right": "c",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-2",
+            "low": null,
+            "high": -2
+          },
+          {
+            "code": "-1",
+            "low": -1,
+            "high": -1
+          },
+          {
+            "code": "0..1",
+            "low": 0,
+            "high": 1
+          },
+          {
+            "code": "2..3",
+            "low": 2,
+            "high": 3
+          },
+          {
+            "code": "≥4",
+            "low": 4,
+            "high": null
+          }
+        ],
+        "source": "关联探针 a-c"
+      },
+      {
+        "id": "i01-fg-fine",
+        "left": "f",
+        "right": "g",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-3",
+            "low": null,
+            "high": -3
+          },
+          {
+            "code": "-2",
+            "low": -2,
+            "high": -2
+          },
+          {
+            "code": "-1",
+            "low": -1,
+            "high": -1
+          },
+          {
+            "code": "0",
+            "low": 0,
+            "high": 0
+          },
+          {
+            "code": "1",
+            "low": 1,
+            "high": 1
+          },
+          {
+            "code": "≥2",
+            "low": 2,
+            "high": null
+          }
+        ],
+        "source": "独立探针 f-g"
+      },
+      {
+        "id": "i01-fg-coarse",
+        "left": "f",
+        "right": "g",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-3",
+            "low": null,
+            "high": -3
+          },
+          {
+            "code": "-2..2",
+            "low": -2,
+            "high": 2
+          },
+          {
+            "code": "3..5",
+            "low": 3,
+            "high": 5
+          },
+          {
+            "code": "≥6",
+            "low": 6,
+            "high": null
+          }
+        ],
+        "source": "独立探针 f-g"
+      },
+      {
+        "id": "i01-fg-medium",
+        "left": "f",
+        "right": "g",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-2",
+            "low": null,
+            "high": -2
+          },
+          {
+            "code": "-1",
+            "low": -1,
+            "high": -1
+          },
+          {
+            "code": "0..1",
+            "low": 0,
+            "high": 1
+          },
+          {
+            "code": "2..3",
+            "low": 2,
+            "high": 3
+          },
+          {
+            "code": "≥4",
+            "low": 4,
+            "high": null
+          }
+        ],
+        "source": "独立探针 f-g"
+      },
+      {
+        "id": "i02-hi-fine",
+        "left": "h",
+        "right": "i",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-3",
+            "low": null,
+            "high": -3
+          },
+          {
+            "code": "-2",
+            "low": -2,
+            "high": -2
+          },
+          {
+            "code": "-1",
+            "low": -1,
+            "high": -1
+          },
+          {
+            "code": "0",
+            "low": 0,
+            "high": 0
+          },
+          {
+            "code": "1",
+            "low": 1,
+            "high": 1
+          },
+          {
+            "code": "≥2",
+            "low": 2,
+            "high": null
+          }
+        ],
+        "source": "独立探针 h-i"
+      },
+      {
+        "id": "i02-hi-coarse",
+        "left": "h",
+        "right": "i",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-3",
+            "low": null,
+            "high": -3
+          },
+          {
+            "code": "-2..2",
+            "low": -2,
+            "high": 2
+          },
+          {
+            "code": "3..5",
+            "low": 3,
+            "high": 5
+          },
+          {
+            "code": "≥6",
+            "low": 6,
+            "high": null
+          }
+        ],
+        "source": "独立探针 h-i"
+      },
+      {
+        "id": "i02-hi-medium",
+        "left": "h",
+        "right": "i",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-2",
+            "low": null,
+            "high": -2
+          },
+          {
+            "code": "-1",
+            "low": -1,
+            "high": -1
+          },
+          {
+            "code": "0..1",
+            "low": 0,
+            "high": 1
+          },
+          {
+            "code": "2..3",
+            "low": 2,
+            "high": 3
+          },
+          {
+            "code": "≥4",
+            "low": 4,
+            "high": null
+          }
+        ],
+        "source": "独立探针 h-i"
+      },
+      {
+        "id": "i03-jk-fine",
+        "left": "j",
+        "right": "k",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-3",
+            "low": null,
+            "high": -3
+          },
+          {
+            "code": "-2",
+            "low": -2,
+            "high": -2
+          },
+          {
+            "code": "-1",
+            "low": -1,
+            "high": -1
+          },
+          {
+            "code": "0",
+            "low": 0,
+            "high": 0
+          },
+          {
+            "code": "1",
+            "low": 1,
+            "high": 1
+          },
+          {
+            "code": "≥2",
+            "low": 2,
+            "high": null
+          }
+        ],
+        "source": "独立探针 j-k"
+      },
+      {
+        "id": "i03-jk-coarse",
+        "left": "j",
+        "right": "k",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-3",
+            "low": null,
+            "high": -3
+          },
+          {
+            "code": "-2..2",
+            "low": -2,
+            "high": 2
+          },
+          {
+            "code": "3..5",
+            "low": 3,
+            "high": 5
+          },
+          {
+            "code": "≥6",
+            "low": 6,
+            "high": null
+          }
+        ],
+        "source": "独立探针 j-k"
+      },
+      {
+        "id": "i03-jk-medium",
+        "left": "j",
+        "right": "k",
+        "cost": 1,
+        "tiers": [
+          {
+            "code": "≤-2",
+            "low": null,
+            "high": -2
+          },
+          {
+            "code": "-1",
+            "low": -1,
+            "high": -1
+          },
+          {
+            "code": "0..1",
+            "low": 0,
+            "high": 1
+          },
+          {
+            "code": "2..3",
+            "low": 2,
+            "high": 3
+          },
+          {
+            "code": "≥4",
+            "low": 4,
+            "high": null
+          }
+        ],
+        "source": "独立探针 j-k"
+      }
+    ]
+  }
+}

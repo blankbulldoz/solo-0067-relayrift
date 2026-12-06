@@ -1,7 +1,7 @@
 from .errors import InputError
 from .values import fields, integer, paired_bounds, sequence, text, token
 
-CAPS = {"clocks": 24, "events": 80, "calibrations": 160, "links": 160}
+CAPS = {"clocks": 24, "events": 80, "calibrations": 160, "links": 160, "probes": 48}
 SWITCHABLE = ("calibrations", "links")
 
 
@@ -12,6 +12,15 @@ def clock(row):
 def event(row):
     return {"id": token(row["id"]), "clock": token(row["clock"]), "label": text(row["label"]),
             "local": integer(row["local"]), "error": integer(row["error"], 0), "source": text(row["source"])}
+
+
+def probe(row):
+    from .planning.tiers import contract
+    if "tiers" not in row:
+        raise InputError("候选探针缺少回包档位")
+    return {"id": token(row["id"]), "left": token(row["left"]), "right": token(row["right"]),
+            "cost": integer(row["cost"], 0), "tiers": contract(row["tiers"]),
+            "source": text(row["source"])}
 
 
 def evidence(row):
@@ -26,6 +35,7 @@ def evidence(row):
 PARSERS = {
     "clocks": (clock, ("id", "label")),
     "events": (event, ("id", "clock", "label", "local", "error", "source")),
+    "probes": (probe, ("id", "left", "right", "cost", "tiers", "source")),
     **{kind: (evidence, ("id", "left", "right", "low", "high", "source")) for kind in SWITCHABLE},
 }
 
@@ -57,7 +67,7 @@ def check_references(facts):
     for row in facts["events"]:
         if row["clock"] not in clocks:
             raise InputError(f"事件 {row['id']} 的采集钟域缺失")
-    for kind, allowed in [("calibrations", clocks | {"ref"}), ("links", events)]:
+    for kind, allowed in [("calibrations", clocks | {"ref"}), ("links", events), ("probes", clocks | {"ref"})]:
         for row in facts[kind]:
             if not {row["left"], row["right"]} <= allowed:
                 raise InputError(f"证据 {row['id']} 引用了缺失的端点")

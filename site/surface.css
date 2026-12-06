@@ -52,3 +52,8 @@ dialog::backdrop{background:#27233770}
 .demo-dialog{display:grid;gap:14px;padding:20px}
 .demo-dialog #demo-items{display:flex;gap:9px;flex-wrap:wrap}
 @media(max-width:740px){main{width:calc(100% - 26px)}.topline{padding-inline:13px;gap:9px}.top-caption{padding-left:9px}.headline{margin-top:20px;align-items:center}.review-grid{grid-template-columns:1fr}.section-head,.inline,.editor{padding-inline:12px}}
+.plan-grid{display:grid;gap:6px}
+.inline label.check{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-weight:600}
+.inline label.check input{width:auto;min-height:0}
+.plan-note{border-left:3px solid #6b4f92;background:#ece5f4;padding:7px 11px;margin:6px 0;font-size:13px}
+.tier-table td{font-variant-numeric:tabular-nums}

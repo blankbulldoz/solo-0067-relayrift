@@ -3,6 +3,7 @@ import {byId, node, options} from "./elements.js";
 import {drawTimeline} from "./plot.js";
 import {showEvidence} from "./evidence.js";
 import {showCompare, showHandoffs, showPair, showWindow} from "./results.js";
+import {showPlan, showPlanPending} from "./plan.js";
 
 const selection = {snapshot: null, reading: 0};
 const folio = byId("folio"), revision = byId("revision");
@@ -59,6 +60,7 @@ async function refresh(identity, number) {
   options(formField(compareForm,"old"), revisions, Math.max(1, snapshot.revision - 1));
   options(formField(compareForm,"new"), revisions, snapshot.revision);
   const rows = snapshot.facts.events.map(event => [event.id, event.label]);
+  planDefaults(snapshot);
   options(formField(pairForm,"left"), rows, snapshot.folio === "night-arc" ? "queue" : rows[0]?.[0]);
   options(formField(pairForm,"right"), rows, snapshot.folio === "night-arc" ? "degrade" : rows[1]?.[0]);
   const editable = snapshot.revision === active.head;
@@ -69,6 +71,7 @@ async function refresh(identity, number) {
     const ready = id === "window" || rows.length >= 2;
     byId(id).querySelector("button").disabled = !ready;
   }
+  preparePlan(snapshot, rows);
   for (const id of ["pair-result", "window-result", "compare-result"]) byId(id).replaceChildren();
   drawTimeline(report, snapshot.facts);
   showEvidence(snapshot, editable, runner(async (kind, id, hold, toggle) => {
@@ -148,5 +151,58 @@ onForm("verify", async form => {
   const result = await api("verify", packet);
   region.textContent = `复算一致 · ${result.folio} / 修订 ${result.revision} · ${result.digest.slice(0, 12)}`;
 });
+
+function planDefaults(snapshot) {
+  const form = byId("plan");
+  if (!form || form.dataset.touched === "1") return;
+  const disputes = snapshot.folio === "drill-anchors"
+    ? ["early~late-early", "early~late-late"]
+    : snapshot.folio === "drill-swarm"
+      ? ["av~bv", "bv~cv0", "av~cvp", "av~cvm", "f0~gp", "f0~gm", "h0~ip", "h0~im", "j0~kp", "j0~km"]
+      : [];
+  form.elements.namedItem("disputes").value = disputes.join("\n");
+  form.dataset.touched = "";
+}
+
+function preparePlan(snapshot, rows) {
+  const form = byId("plan");
+  const button = form.querySelector("button");
+  button.disabled = !snapshot.facts.probes?.length || rows.length < 2;
+  if (!snapshot.facts.probes?.length) {
+    byId("plan-result").replaceChildren(node("p", "本卷没有候选探针。"));
+    byId("plan-status").textContent = "无候选探针";
+  }
+}
+
+onForm("plan", async form => {
+  const snapshot = needSnapshot();
+  const budget = Number(form.get("budget"));
+  if (!Number.isInteger(budget) || budget < 0) throw new Error("采集预算须为非负整数");
+  const disputes = form.get("disputes").split("\n").map(line => line.trim()).filter(Boolean);
+  if (!disputes.length) throw new Error("请至少写一条 左~右 争议");
+  form.dataset.touched = "1";
+  const search = new URLSearchParams({budget, revision: snapshot.revision});
+  const preview = form.elements.namedItem("preview");
+  if (preview?.checked) search.set("limit", "2000");
+  for (const line of disputes) {
+    if (!line.includes("~")) throw new Error("每行争议须写成 左~右");
+    search.append("dispute", line);
+  }
+    let data;
+  try {
+    data = await api(`${path(snapshot)}/plan?${search}`);
+  } catch (error) {
+    showPlanPending("计划尚未算出；下面仍可用事件对照复核已有回包依据。");
+    throw error;
+  }
+  if (snapshot === selection.snapshot) showPlan(data, true);
+});
+byId("plan-swarm").addEventListener("click", runner(async () => {
+  const budget = Number(byId("plan").elements.namedItem("budget").value);
+  if (!Number.isInteger(budget) || budget < 0) throw new Error("采集预算须为非负整数");
+  const data = await api(`swarm?${new URLSearchParams({budget})}`);
+  showPlan(data, data.complete !== false);
+  note(`已复算演习卷的 18 支探针计划（预算 ${budget}）`);
+}));
 
 runner(refresh)();

@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from .catalog import intake
+from .planning.drills import volume as acceptance_volume
 from .encoding import digest, packed, read_json
 from .records.schema import Database
 from .web.server import listen
@@ -26,7 +27,7 @@ class Operator:
     def call(self, route, body=None, code=200, **query):
         target = f"{self.root}/api/{route}"
         if query:
-            target += "?" + urlencode(query)
+            target += "?" + urlencode(query, doseq=True)
         data = packed(body).encode() if body is not None else None
         request = Request(target, data=data, headers={"Content-Type": "application/json"})
         try:
@@ -59,7 +60,7 @@ def instance(storage):
 def sample(operator):
     with urlopen(operator.root, timeout=8) as response:
         check("时岔" in response.read().decode(), "浏览器入口缺少工作区")
-    check(len(operator.call("demos")) == 2, "演习目录缺失")
+    check(len(operator.call("demos")) == 3, "演习目录缺失")
     check(operator.seed() == operator.seed(), "演习材料重载改变事实")
     check(len(operator.call("folios")) == 1, "演习材料重复登记成多卷")
 
@@ -163,6 +164,29 @@ def download(operator):
     operator.call("handoffs/missing", code=404)
 
 
+def plan(operator):
+    operator.call("folios", acceptance_volume())
+    first = operator.call("folios/drill-anchors/plan", budget=1,
+                          dispute=["early~late-early", "early~late-late"])
+    second = operator.call("folios/drill-anchors/plan", budget=2,
+                           dispute=["early~late-early", "early~late-late"])
+    check(first["budget"] == 1 and second["budget"] == 2, "两个预算的计划未分别返回")
+
+    check(first["recommended"]["guaranteed"] == 2, "预算 1 的最坏保证不符")
+    check(second["recommended"]["guaranteed"] >= 2, "预算 2 的最坏保证低于预算 1")
+    check(all(row["cost"] <= 2 for row in second["pending"] + [second["recommended"]]), "预算 2 的计划超出花费上限")
+    check(operator.call("folios/drill-anchors/plan", budget=1, code=400)
+          == {"error": "需要至少一条待分辨争议：plan?budget=N&dispute=left~right"}, "缺少争议时未拒绝")
+    operator.call("folios/drill-anchors/plan", budget=1, dispute=["early~early"], code=400)
+    check(operator.call("folios/drill-anchors/plan", budget=0,
+                        dispute=["early~late-early"])["checked"] == 0, "预算 0 仍有可发组合")
+    swarm = operator.call("swarm")
+    check(len(swarm["recommended"]["probes"]) <= 5, "演习卷推荐超出预算 5")
+    check(len(swarm["pending"]) <= 11, "演习卷候选过多")
+    drill = operator.call("drill")
+    check(drill["plus-one"]["can_occur"] is False, "演习卷 +1/+1 组合判定错误")
+    check(drill["plus-one"]["compatible_worlds"] == 7, "演习卷相容回包世界数错误")
+
 def replay(operator, directory):
     packet = operator.handoff()
     with instance(directory / "recipient.sqlite3") as recipient:
@@ -174,7 +198,8 @@ def replay(operator, directory):
 
 
 INSPECTIONS = {"sample":sample,"intake":intake_check,"append":append,"switch":switching,"timeline":timeline,
-               "pair":pair,"conflict":conflict,"window":window,"compare":compare,"seal":seal,"download":download,"replay":replay}
+               "pair":pair,"conflict":conflict,"window":window,"compare":compare,"seal":seal,"download":download,
+               "replay":replay,"plan":plan}
 
 
 def main():
