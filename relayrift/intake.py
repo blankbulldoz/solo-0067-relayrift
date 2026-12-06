@@ -1,4 +1,4 @@
-from .errors import InputError
+from .errors import Conflict, InputError
 from .values import fields, integer, paired_bounds, sequence, text, token
 
 CAPS = {"clocks": 24, "events": 80, "calibrations": 160, "links": 160}
@@ -40,12 +40,24 @@ def merge(old, incoming):
             row = parser(fields(entry, keys))
             identity = row["id"]
             if identity in indexed and indexed[identity] != row:
-                raise InputError(f"证据 {identity} 与已有事实不一致")
+                raise Conflict(f"证据 {identity} 与已有事实不一致", {
+                    "conflict": "identity", "kind": kind, "id": identity,
+                    "existing": indexed[identity], "incoming": row})
             indexed[identity] = row
         if len(indexed) > maximum:
             raise InputError(f"该卷的 {kind} 已超出容量 {maximum}")
         result[kind] = [indexed[key] for key in sorted(indexed)]
     check_references(result)
+    return result
+
+
+def additions(incoming):
+    """Normalize the rows a request offers, without cross-referencing old facts."""
+    fields(incoming, (), CAPS)
+    result = {}
+    for kind, maximum in CAPS.items():
+        parser, keys = PARSERS[kind]
+        result[kind] = [parser(fields(entry, keys)) for entry in sequence(incoming.get(kind, []), maximum)]
     return result
 
 

@@ -64,6 +64,14 @@
     {
       "workflow_id": "replay",
       "command": "python3 -m relayrift.inspection replay"
+    },
+    {
+      "workflow_id": "handover",
+      "command": "python3 -m relayrift.inspection handover"
+    },
+    {
+      "workflow_id": "rehearsal",
+      "command": "python3 -m relayrift.rehearsal.driver --root .relayrift-drill"
     }
   ]
 }

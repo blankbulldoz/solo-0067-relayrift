@@ -76,6 +76,15 @@
       "responsibilities": [
         "同一修订的证据与裁决、可见采集来源"
       ]
+    },
+    {
+      "id": "handover",
+      "name": "切换边界与交接记录",
+      "path": "relayrift/records/boundary.py",
+      "responsibilities": [
+        "封存边界、交接记录摘要、接管判定与只读围栏",
+        "WAL 故障注入与本机演习脚手架"
+      ]
     }
   ],
   "workflows": [
@@ -315,6 +324,45 @@
         "review"
       ],
       "verification": "python3 -m relayrift.inspection replay"
+    },
+    {
+      "id": "handover",
+      "name": "封存与接管",
+      "entry": "POST /api/switch/seal /api/switch/evaluate /api/switch/adopt",
+      "steps": [
+        "旧入口冻结关闭水位并写入交接记录",
+        "新入口只读预判确认或重放",
+        "补齐修订链并建立 active 边界"
+      ],
+      "success": "新入口可查同一卷号、修订与事实，迟到旧 expected 重放，旧入口拒绝写入",
+      "failure": "同号异内容停止显示冲突，落后记录 410 拒绝回切",
+      "module_ids": [
+        "interface",
+        "wire",
+        "records",
+        "review",
+        "handover"
+      ],
+      "verification": "python3 -m relayrift.inspection handover"
+    },
+    {
+      "id": "rehearsal",
+      "name": "双实例交接演习",
+      "entry": "python3 -m relayrift.rehearsal.driver",
+      "steps": [
+        "两独立持久目录并行启动",
+        "注入 WAL 断层、丢请求、丢响应",
+        "验证边界与复验产物"
+      ],
+      "success": "故障位置可在 fault.log 与 main-only 复验，checks 重复通过",
+      "failure": "旧入口写入未被围栏或回切未被拒绝",
+      "module_ids": [
+        "interface",
+        "records",
+        "handover",
+        "rehearsal"
+      ],
+      "verification": "python3 -m relayrift.rehearsal.driver --root .relayrift-drill"
     }
   ],
   "complexity": {

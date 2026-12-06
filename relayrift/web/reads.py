@@ -4,7 +4,7 @@ from urllib.parse import parse_qs
 from .. import catalog
 from ..chronology.analysis import Chronology
 from ..errors import InputError, Missing
-from ..records import folios, packets, revisions
+from ..records import boundary, folios, packets, revisions
 from ..review.compare import compare
 from ..review.windows import impact
 from ..values import integer, token
@@ -39,6 +39,14 @@ def read(database, parts, search):
             return folios.listing(db)
         if len(parts) == 2 and parts[0] == "handoffs":
             return packets.retrieve(db, parts[1])
+        if len(parts) == 2 and parts[0] == "switch":
+            if parts[1] == "boundary":
+                return {"boundary": boundary.describe(boundary.get(db))}
+            if parts[1] == "transfer":
+                return {"boundary": boundary.describe(boundary.get(db)), "transfer": boundary.transfer_of(db)}
+            if parts[1] == "log":
+                return {"entries": boundary.log_entries(db)}
+            raise Missing("没有对应的交接入口")
         if len(parts) not in {2, 3} or parts[0] != "folios":
             raise Missing("没有对应的读取入口")
         identity = token(parts[1])

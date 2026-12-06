@@ -2,6 +2,7 @@ import argparse
 import logging
 from pathlib import Path
 
+from .records.faults import Faults
 from .records.schema import Database
 from .web.server import listen
 
@@ -13,7 +14,8 @@ def main():
     parser.add_argument("--verbose", action="store_true", help="记录本地 HTTP 请求")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING)
-    with listen(Database(args.data), args.port) as server:
+    faults = Faults.from_env()
+    with listen(Database(args.data, faults=faults), args.port) as server:
         print(f"时岔工作台  http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()

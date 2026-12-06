@@ -173,8 +173,36 @@ def replay(operator, directory):
         check(recipient.call("folios") == [], "验收流程改变接受端事故事实")
 
 
+def handover(operator, directory):
+    """Seal, then take over on a second instance with its own persistent store."""
+    operator.seed()
+    packet = operator.call("folios/night-arc/handoffs",
+                           {"revision": 1, "memo": "值守交接", "pairs": [["queue", "degrade"]]})
+    sealed = operator.call("switch/seal", {"era": "检查", "digest": packet["digest"]})
+    record = sealed["transfer"]
+    check(sealed["boundary"]["role"] == "sealed", "旧入口未建立封存边界")
+    check(sealed["boundary"]["head_at_close"] == 1, "旧入口关闭水位异常")
+    operator.call("folios/night-arc/append",
+                  {"expected": 1, "facts": {"links": [{"id": "after-seal", "left": "queue", "right": "degrade",
+                                                        "low": 0, "high": 1, "source": "封存后"}]}}, code=423)
+    check(operator.call("folios/night-arc")["revision"] == 1, "边界后只读快照变化")
+    operator.call("switch/seal", {"era": "第二封", "revision": 1, "memo": "x",
+                                  "pairs": [["queue", "degrade"]]}, code=423)
+    with instance(directory / "recipient.sqlite3") as recipient:
+        check(recipient.call("switch/boundary")["boundary"] is None, "接班库预先带有边界")
+        evaluated = recipient.call("switch/evaluate", record)
+        check(evaluated["verdict"] == "replay", "空接班库应从第一修订重放")
+        taken = recipient.call("switch/adopt", record)
+        check(taken["state"] == "adopted" and taken["revision"] == 1, "接班未建立修订链")
+        check(recipient.call("folios/night-arc")["facts"] == operator.call("folios/night-arc")["facts"],
+              "接班事实与旧端不一致")
+        again = recipient.call("switch/adopt", record)
+        check(again["duplicate"] is True, "同一记录重复验收未识别")
+
+
 INSPECTIONS = {"sample":sample,"intake":intake_check,"append":append,"switch":switching,"timeline":timeline,
-               "pair":pair,"conflict":conflict,"window":window,"compare":compare,"seal":seal,"download":download,"replay":replay}
+               "pair":pair,"conflict":conflict,"window":window,"compare":compare,"seal":seal,"download":download,
+               "replay":replay,"handover":handover}
 
 
 def main():
@@ -186,8 +214,8 @@ def main():
         with TemporaryDirectory(prefix="relayrift-") as folder:
             directory = Path(folder)
             with instance(directory / "origin.sqlite3") as operator:
-                if name == "replay":
-                    replay(operator, directory)
+                if name in {"replay", "handover"}:
+                    INSPECTIONS[name](operator, directory)
                 else:
                     INSPECTIONS[name](operator)
         print(f"{name} 通过")

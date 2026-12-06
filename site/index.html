@@ -24,6 +24,7 @@
       <label>复盘卷<select id="folio"></select></label>
       <label>修订<select id="revision"></select></label>
       <span id="case-summary" class="muted"></span>
+      <span id="boundary-status" class="status" data-state="open">未建立切换边界</span>
     </div>
     <p id="notice" role="status" class="notice" hidden></p>
     <section aria-labelledby="timeline-label" class="sheet">
@@ -55,6 +56,11 @@
       <div id="handoffs" class="result"></div>
       <form id="verify" class="editor"><label>离线交接件<input name="packet" type="file" accept=".json,application/json" required></label><button class="quiet">复算交接件</button></form>
       <div id="verify-result" class="result" aria-live="polite"></div>
+      <p class="muted">切换边界：封存后旧入口只读；接班记录在新实例先预判再接管。</p>
+      <div class="actions"><button type="button" id="close-boundary" class="quiet">关闭切换边界</button><a id="transfer-link" class="quiet" download="时岔-交接记录.json" hidden>下载交接记录</a></div>
+      <div id="boundary-result" class="result" aria-live="polite"></div>
+      <form id="takeover" class="editor"><label>交接记录<input name="record" type="file" accept=".json,application/json" required></label><div class="actions"><button name="action" value="evaluate" class="quiet">预判确认或重放</button><button name="action" value="adopt">接管</button></div></form>
+      <div id="takeover-result" class="result" aria-live="polite"></div>
     </details>
   </main>
   <dialog id="demos"><form method="dialog" class="demo-dialog"><h2>载入演习样本</h2><div id="demo-items"></div><button class="quiet">关闭</button></form></dialog>

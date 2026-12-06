@@ -49,8 +49,9 @@ async function refresh(identity, number) {
   if (!active) return;
   const selected = number ?? active.head;
   const where = `folios/${active.id}`;
-  const [snapshot, report, handoffs] = await Promise.all([
-    api(query(where, {revision:selected})), api(query(`${where}/timeline`, {revision:selected})), api(`${where}/handoffs`),
+  const [snapshot, report, handoffs, edge] = await Promise.all([
+    api(query(where, {revision:selected})), api(query(`${where}/timeline`, {revision:selected})),
+    api(`${where}/handoffs`), api("switch/boundary"),
   ]);
   if (reading !== selection.reading) return;
   selection.snapshot = snapshot;
@@ -61,15 +62,17 @@ async function refresh(identity, number) {
   const rows = snapshot.facts.events.map(event => [event.id, event.label]);
   options(formField(pairForm,"left"), rows, snapshot.folio === "night-arc" ? "queue" : rows[0]?.[0]);
   options(formField(pairForm,"right"), rows, snapshot.folio === "night-arc" ? "degrade" : rows[1]?.[0]);
-  const editable = snapshot.revision === active.head;
+  const sealed = edge.boundary?.role === "sealed";
+  const editable = snapshot.revision === active.head && !sealed;
   byId("folio-title").textContent = snapshot.title;
-  byId("case-summary").textContent = `${snapshot.facts.events.length} 条目击事件 · ${snapshot.held.length} 项证据已搁置${editable ? "" : " · 历史修订"}`;
+  byId("case-summary").textContent = `${snapshot.facts.events.length} 条目击事件 · ${snapshot.held.length} 项证据已搁置${editable ? "" : " · 只读"}`;
+  showBoundary(edge.boundary);
   byId("import").querySelector('[value="append"]').disabled = !editable;
   for (const id of ["compare", "pair", "window", "seal"]) {
     const ready = id === "window" || rows.length >= 2;
-    byId(id).querySelector("button").disabled = !ready;
+    byId(id).querySelector("button").disabled = !ready || (id === "seal" && sealed);
   }
-  for (const id of ["pair-result", "window-result", "compare-result"]) byId(id).replaceChildren();
+  for (const id of ["pair-result", "window-result", "compare-result", "boundary-result"]) byId(id).replaceChildren();
   drawTimeline(report, snapshot.facts);
   showEvidence(snapshot, editable, runner(async (kind, id, hold, toggle) => {
     toggle.disabled = true;
@@ -79,6 +82,28 @@ async function refresh(identity, number) {
     } finally { toggle.disabled = false; }
   }));
   showHandoffs(handoffs);
+}
+
+function showBoundary(boundary) {
+  const badge = byId("boundary-status");
+  const region = byId("boundary-result");
+  const link = byId("transfer-link");
+  byId("close-boundary").hidden = Boolean(boundary);
+  if (!boundary) {
+    badge.dataset.state = "open";
+    badge.textContent = "未建立切换边界";
+    link.hidden = true;
+    return;
+  }
+  badge.dataset.state = boundary.role;
+  badge.textContent = boundary.role === "sealed" ? "旧入口已封存 · 只读" : "接班入口已接管";
+  region.replaceChildren(
+    node("p", `${boundary.title} · 封存修订 ${boundary.sealed_revision} · 关闭水位 ${boundary.frontier}`),
+    node("p", `卷号 ${boundary.folio} · 封存摘要 ${boundary.sealed_digest.slice(0, 16)}… · 记录 ${boundary.transfer_digest.slice(0, 16)}…`),
+    node("p", boundary.memo),
+  );
+  link.hidden = false;
+  link.href = "/api/switch/transfer";
 }
 
 function onForm(id, action) {
@@ -147,6 +172,31 @@ onForm("verify", async form => {
   catch { throw new Error("交接件须为有效的 JSON 文件"); }
   const result = await api("verify", packet);
   region.textContent = `复算一致 · ${result.folio} / 修订 ${result.revision} · ${result.digest.slice(0, 12)}`;
+});
+byId("close-boundary").addEventListener("click", runner(async () => {
+  const snapshot = needSnapshot();
+  const sealed = await api("switch/seal", {era: "浏览器交接", revision: snapshot.revision, memo: "值班交接", pairs: [currentPair()]});
+  note(`切换边界已建立 · 记录 ${sealed.transfer.transfer_digest.slice(0, 12)}`);
+  await refresh(snapshot.folio);
+}));
+onForm("takeover", async (form, submitter) => {
+  const region = byId("takeover-result") ?? byId("boundary-result");
+  let record;
+  try { record = JSON.parse(await form.get("record").text()); }
+  catch { throw new Error("交接记录须为有效的 JSON 文件"); }
+  if (submitter?.value === "evaluate") {
+    const result = await api("switch/evaluate", record);
+    const d = result.decision.detail;
+    region.replaceChildren(
+      node("p", `预判 · ${({confirm:"确认", replay:"重放", conflict:"冲突", stale:"落后"})[result.verdict] ?? result.verdict}`),
+      node("p", `卷号 ${d.folio} · 封存修订 ${d.sealed_revision} · 记录关闭水位 ${d.head_at_close} · 本地修订 ${d.local_head ?? "空库"}`),
+      node("p", `封存摘要一致 · ${d.sealed_matches === null ? "待接管后核对" : d.sealed_matches ? "是" : "否"}`),
+    );
+  } else {
+    const result = await api("switch/adopt", record);
+    note(`已接管 · ${result.folio} / 修订 ${result.revision} · ${({confirm:"确认", replay:"重放"})[result.verdict] ?? result.verdict}`);
+    await refresh(result.folio);
+  }
 });
 
 runner(refresh)();

@@ -5,7 +5,7 @@ import sqlite3
 from urllib.parse import urlsplit
 
 from ..encoding import packed, read_json
-from ..errors import InputError, Missing, Stale
+from ..errors import Conflict, Expired, Fenced, InputError, Missing, Stale
 from .reads import read
 from .static import asset
 from .writes import write
@@ -52,26 +52,56 @@ class Handler(BaseHTTPRequestHandler):
             raise InputError("请求路径格式无效")
         if url.path.startswith("/api/"):
             parts = url.path.removeprefix("/api/").split("/")
+            marker = "/".join(parts)
+            faults = self.server.database.faults
             if self.command == "POST":
-                data = write(self.server.database, parts, self.request_body())
+                data = self.request_body()
+                planned = self.fault_pre_write(faults, marker)
+                if "lose-request" in planned:
+                    raise BrokenPipeError("injected request loss")
+                result = write(self.server.database, parts, data)
+                self.fault_after_write(faults, marker, planned)
             else:
-                data = read(self.server.database, parts, url.query)
-            self.send_json(200, data)
+                result = read(self.server.database, parts, url.query)
+            self.send_json(200, result)
         elif self.command == "GET":
             payload, content_type = asset(url.path)
             self.send_bytes(200, payload, content_type)
         else:
             raise Missing("页面只支持读取")
 
+    def fault_pre_write(self, faults, marker):
+        if faults is None or not faults.armed():
+            return []
+        planned = faults.take(marker)
+        if "wal-tear" in planned:
+            faults.prepare_tear(self.server.database, marker)
+        if "lose-request" in planned:
+            faults.record({"fault": "lose-request", "route": marker, "stage": "before-write"})
+        return planned
+
+    def fault_after_write(self, faults, marker, planned):
+        if "wal-tear" in planned:
+            faults.finish_tear(self.server.database)
+        if "lose-response" in planned:
+            faults.record({"fault": "lose-response", "route": marker, "stage": "after-commit"})
+            raise BrokenPipeError("injected response loss")
+
     def handle_request(self):
         try:
             self.route_request()
         except (BrokenPipeError, ConnectionResetError, TimeoutError):
             return
+        except Fenced as exc:
+            self.send_json(423, {"error": str(exc), "boundary": "sealed"})
+        except Expired as exc:
+            self.send_json(410, {"error": str(exc), "rollback": "refused"})
         except Missing as exc:
             self.send_json(404, {"error": str(exc)})
         except Stale as exc:
             self.send_json(409, {"error": str(exc)})
+        except Conflict as exc:
+            self.send_json(400, {"error": str(exc), "conflict": True, "detail": exc.detail})
         except (InputError, ValueError) as exc:
             self.send_json(400, {"error": str(exc) if isinstance(exc, InputError) else "请求字段或路径格式无效"})
         except sqlite3.OperationalError:

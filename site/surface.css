@@ -20,6 +20,9 @@ h2{font-size:19px;line-height:1.35}
 .status{font-size:12px;font-weight:740;color:#305746;background:#e1ecde;border-radius:6px;padding:6px 9px;white-space:nowrap}
 .status[data-state=conflict]{background:#f5ddd2;color:#813d27}
 .status[data-state=idle]{background:#eeebe5;color:var(--muted)}
+.status[data-state=open]{background:#eeebe5;color:var(--muted)}
+.status[data-state=sealed]{background:#f5ddd2;color:#813d27}
+.status[data-state=active]{background:#e1ecde;color:#305746}
 .muted,label{font-size:13px;color:var(--muted)}
 label{font-weight:660;display:grid;gap:5px}
 button,select,input,textarea{font:inherit;border-radius:6px;min-height:35px}
@@ -47,6 +50,7 @@ summary{padding:13px 19px;font-weight:720;cursor:pointer}
 .drawer[open] summary{border-bottom:1px solid var(--line)}
 .empty{padding:22px 19px;color:var(--muted);font-size:14px}
 a{color:var(--purple)}
+a.quiet{align-self:center;border:1px solid #bdb0cf;border-radius:6px;padding:7px 12px;font-size:13px;font-weight:720;text-decoration:none}
 dialog{width:min(440px,calc(100% - 40px));border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:0}
 dialog::backdrop{background:#27233770}
 .demo-dialog{display:grid;gap:14px;padding:20px}

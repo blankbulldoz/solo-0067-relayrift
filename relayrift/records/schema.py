@@ -12,16 +12,41 @@ CREATE TABLE IF NOT EXISTS handoffs (
     id TEXT PRIMARY KEY, folio TEXT NOT NULL, revision INTEGER NOT NULL, packet TEXT NOT NULL,
     FOREIGN KEY (folio, revision) REFERENCES revisions(folio, number)
 );
+CREATE TABLE IF NOT EXISTS boundary (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    era TEXT NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('sealed', 'active')),
+    folio TEXT NOT NULL,
+    sealed_revision INTEGER NOT NULL,
+    digest TEXT NOT NULL,
+    title TEXT NOT NULL,
+    memo TEXT NOT NULL,
+    pairs TEXT NOT NULL,
+    sealed_at TEXT NOT NULL,
+    frontier INTEGER NOT NULL,
+    adopted_at TEXT,
+    transfer TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS handover_log (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    at TEXT NOT NULL,
+    era TEXT,
+    action TEXT NOT NULL,
+    detail TEXT NOT NULL,
+    special TEXT
+);
 """
 
 
 class Database:
-    def __init__(self, path):
+    def __init__(self, path, faults=None):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.connection() as db:
-            db.execute("PRAGMA journal_mode=WAL")
-            db.executescript(SCHEMA)
+        self.faults = faults
+        self.hold = sqlite3.connect(self.path, check_same_thread=False)
+        self.hold.execute("PRAGMA journal_mode=WAL").fetchone()
+        self.hold.executescript(SCHEMA)
+        self.hold.execute("SELECT 1").fetchone()
 
     @contextmanager
     def connection(self):
@@ -32,6 +57,13 @@ class Database:
 
     @contextmanager
     def writer(self):
-        with self.connection() as db, db:
+        with self.connection() as db:
+            db.execute("PRAGMA foreign_keys=ON")
             db.execute("BEGIN IMMEDIATE")
-            yield db
+            try:
+                yield db
+            except BaseException:
+                db.rollback()
+                raise
+            else:
+                db.commit()
